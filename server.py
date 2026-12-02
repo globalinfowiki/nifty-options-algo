@@ -184,8 +184,12 @@ def background_scanner_thread():
             if scanner:
                 sync_scanner_config(scanner, current_user_config)
 
-            # Reset daily trade counter at start of each trading day
+            # Reset daily trade counter & enforce Render storage retention policy once per day
             if last_scan_date != current_date:
+                try:
+                    persistence.cleanup_old_data(scan_days=7, trade_days=30)
+                except Exception as ex_c:
+                    print(f"[Cleanup Warning] {ex_c}")
                 if scanner:
                     scanner.today_trades_done = scanner._count_today_trades()
                 last_scan_date = current_date
@@ -834,7 +838,7 @@ DASHBOARD_HTML = """
                     <input type="file" id="restoreFileInput" accept=".json" style="display: none;" onchange="uploadBackupFile(this)">
                 </div>
                 <span style="color: var(--text-muted); font-size: 11px; display: block; margin-top: 6px; line-height: 1.4;">
-                    Commit se pehle <code>python sync_live_backup.py</code> chalane par live data auto-save hokar git me lock ho jata hai.
+                    Auto-Policy: 7-day scans &amp; 30-day trades kept on Render; older logs auto-deleted daily. Commit se pehle <code>python sync_live_backup.py</code> chalayein.
                 </span>
             </div>
 
@@ -1441,6 +1445,15 @@ def api_restore():
         return jsonify({"success": True, "restored_keys": restored}), 200
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 400
+
+
+@app.route("/api/cleanup", methods=["GET", "POST"])
+def api_cleanup():
+    try:
+        removed = persistence.cleanup_old_data(scan_days=7, trade_days=30)
+        return jsonify({"success": True, "policy": "7d scans / 30d trades", "removed": removed}), 200
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))

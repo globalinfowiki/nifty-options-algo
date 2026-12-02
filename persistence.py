@@ -7,7 +7,7 @@ Pure File-Based State Persistence (Zero External Database):
 """
 import os
 import json
-from datetime import datetime
+from datetime import datetime, timedelta
 import pytz
 
 IST = pytz.timezone("Asia/Kolkata")
@@ -113,6 +113,57 @@ class StatePersistence:
                 self.set_json(k, payload[k])
                 restored_keys.append(k)
         return restored_keys
+
+    def _prune_by_days(self, records, date_keys, keep_days):
+        """Retains only records from the last `keep_days` calendar days."""
+        cutoff = (datetime.now(IST) - timedelta(days=keep_days)).strftime("%Y-%m-%d")
+        kept = []
+        for r in records:
+            date_val = ""
+            for dk in date_keys:
+                if r.get(dk):
+                    date_val = str(r[dk])[:10]
+                    break
+            if not date_val or date_val >= cutoff:
+                kept.append(r)
+        return kept
+
+    def cleanup_old_data(self, scan_days=7, trade_days=30):
+        """
+        Render Free-Tier Retention Policy:
+        - Keeps 7 days of raw 5-min scans (~525 rows max)
+        - Keeps 30 days of executed Paper Trades & Signal Logs
+        - Caps Activity Log at latest 50 events
+        Prunes older entries from both JSON and CSV files to stay lightweight.
+        """
+        removed = {}
+        specs = [
+            ("live_scan_history", "live_scan_history.csv", ["timestamp", "candle_time"], scan_days),
+            ("paper_trades_history", "paper_trades_history.csv", ["entry_time", "exit_time"], trade_days),
+            ("live_trade_journal", "live_trade_journal.csv", ["timestamp", "candle_time"], trade_days),
+        ]
+        for key, csv_name, date_keys, days in specs:
+            items = self.get_list(key, legacy_csv=csv_name)
+            pruned = self._prune_by_days(items, date_keys, days)
+            diff = len(items) - len(pruned)
+            if diff > 0 or not self.get_json(key):
+                self.set_json(key, pruned)
+                csv_path = os.path.join(DATA_DIR, csv_name)
+                if os.path.exists(csv_path):
+                    import pandas as pd
+                    try:
+                        pd.DataFrame(pruned).to_csv(csv_path, index=False) if pruned else os.remove(csv_path)
+                    except Exception:
+                        pass
+            removed[key] = max(0, diff)
+
+        act = self.get_list("activity_log")
+        if len(act) > 50:
+            self.set_json("activity_log", act[:50])
+            removed["activity_log"] = len(act) - 50
+        else:
+            removed["activity_log"] = 0
+        return removed
 
 
 persistence = StatePersistence()
