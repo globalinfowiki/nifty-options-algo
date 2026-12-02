@@ -46,10 +46,62 @@ class LiveSignalScanner:
         self.active_trade_path = os.path.join(self.data_dir, "active_paper_trade.json")
         self.paper_history_path = os.path.join(self.data_dir, "paper_trades_history.csv")
         self.state_path = os.path.join(self.data_dir, "scanner_state.json")
+        self.activity_path = os.path.join(self.data_dir, "activity_log.json")
 
         self.last_scanned_candle = None
         self.active_trade = self._load_active_trade()
         self.today_trades_done = self._count_today_trades()
+
+    def log_activity(self, category, title, detail="", spot=None):
+        """Appends a timestamped activity event to data/activity_log.json (latest 50 kept)."""
+        events = []
+        if os.path.exists(self.activity_path):
+            try:
+                with open(self.activity_path, "r", encoding="utf-8") as f:
+                    events = json.load(f) or []
+            except Exception:
+                events = []
+        events.insert(0, {
+            "time_ist": datetime.now(IST).strftime("%d-%b %I:%M:%S %p"),
+            "category": category,
+            "title": title,
+            "detail": detail,
+            "spot": round(float(spot), 2) if spot is not None else None
+        })
+        _atomic_write_json(self.activity_path, events[:50])
+
+    def _explain_decision(self, eval_candle, candle_time, spot_price, orb_high, orb_low, trend_15m, ker, signal):
+        """Produces a clear human-readable reason for what the algo decided on this candle."""
+        if signal == 1:
+            return "CE Breakout Signal Passed All Filters"
+        if signal == -1:
+            return "PE Breakdown Signal Passed All Filters"
+        if self.active_trade is not None:
+            return f"Managing Open {self.active_trade['strike']} {self.active_trade['type']} (LTP ₹{self.active_trade.get('current_ltp', '--')})"
+        if self.today_trades_done >= self.config.MAX_TRADES_PER_DAY:
+            return "Daily Max Trade Limit Complete (Resting)"
+        if orb_low <= spot_price <= orb_high:
+            return f"Inside ORB Box ({orb_low} - {orb_high}) — Waiting for Breakout"
+
+        blockers = []
+        mode = getattr(self.config, "TRADING_MODE", "balanced").lower()
+        ker_req = 0.38 if mode == "sniper" else getattr(self.config, "KER_THRESHOLD", 0.22)
+        st_dir = int(eval_candle.get("SuperTrend_Direction", 0))
+        if ker <= ker_req:
+            blockers.append(f"Low Momentum KER {ker:.2f} <= {ker_req}")
+        if spot_price > orb_high:
+            if trend_15m != "BULLISH":
+                blockers.append("15m Trend BEARISH")
+            if st_dir != 1:
+                blockers.append("SuperTrend Red")
+        elif spot_price < orb_low:
+            if trend_15m != "BEARISH":
+                blockers.append("15m Trend BULLISH")
+            if st_dir != -1:
+                blockers.append("SuperTrend Green")
+        if not blockers:
+            blockers.append("Outside Entry Window / Waiting Fresh Cross")
+        return "Filtered: " + ", ".join(blockers)
 
     def _load_active_trade(self):
         if os.path.exists(self.active_trade_path):
@@ -149,6 +201,7 @@ class LiveSignalScanner:
                 trade["sl_spot"] = round(entry_spot + (risk_spot_pts * 0.5), 2)
                 trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
                 trade["trailed_to_be"] = True
+                self.log_activity("RISK", f"Trailing SL Locked (+0.5R) on {trade['strike']} CE", f"New SL: ₹{trade['sl_price']}", current_spot)
 
             if spot_low <= trade["sl_spot"]:
                 exit_triggered = True
@@ -171,6 +224,7 @@ class LiveSignalScanner:
                 trade["sl_spot"] = round(entry_spot - (risk_spot_pts * 0.5), 2)
                 trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
                 trade["trailed_to_be"] = True
+                self.log_activity("RISK", f"Trailing SL Locked (+0.5R) on {trade['strike']} PE", f"New SL: ₹{trade['sl_price']}", current_spot)
 
             if spot_high >= trade["sl_spot"]:
                 exit_triggered = True
@@ -238,6 +292,12 @@ class LiveSignalScanner:
         self._record_closed_trade(trade)
         self._save_active_trade(None)
         self.active_trade = None
+        self.log_activity(
+            "EXIT",
+            f"Paper Trade Closed: NIFTY {trade['strike']} {trade['type']} ({exit_reason})",
+            f"Exit ₹{net_exit_prem} | Net P&L: ₹{net_pnl:+.2f}",
+            current_spot
+        )
 
         self.notifier.notify_exit_signal(
             symbol=self.config.INSTRUMENT,
@@ -432,6 +492,21 @@ class LiveSignalScanner:
                 "sl": sl_price,
                 "target": target_price
             }
+            self.log_activity(
+                "TRADE",
+                f"Paper BUY Opened: NIFTY {strike} {option_type} ({self.config.LOT_SIZE} Qty)",
+                f"Entry ₹{entry_price} | SL ₹{sl_price} (-{sl_pts} pts) | Target ₹{target_price} (+{target_pts} pts)",
+                spot_price
+            )
+        else:
+            decision_msg = self._explain_decision(eval_candle, candle_time, spot_price, orb_high, orb_low, trend_15m, ker, signal)
+            cat = "FILTER" if "Filtered:" in decision_msg else "SCAN"
+            self.log_activity(
+                cat,
+                f"5m Candle {str(candle_time)[11:16]} Scanned — {decision_msg}",
+                f"15m: {trend_15m} | KER: {ker:.2f} | ORB: {orb_low} - {orb_high}",
+                spot_price
+            )
 
         base_res["trade"] = trade_info
         self._publish_state(base_res)

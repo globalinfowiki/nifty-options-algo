@@ -54,6 +54,7 @@ STATE_FILE = os.path.join(DATA_DIR, "scanner_state.json")
 ACTIVE_TRADE_FILE = os.path.join(DATA_DIR, "active_paper_trade.json")
 PAPER_HISTORY_FILE = os.path.join(DATA_DIR, "paper_trades_history.csv")
 SCAN_HISTORY_FILE = os.path.join(DATA_DIR, "live_scan_history.csv")
+ACTIVITY_LOG_FILE = os.path.join(DATA_DIR, "activity_log.json")
 
 current_user_config = load_runtime_config()
 
@@ -163,11 +164,20 @@ def get_live_dashboard_snapshot():
     roi_pct = round((net_profit / initial_cap) * 100.0, 2) if initial_cap > 0 else 0.0
     win_rate = round((wins / len(paper_trades)) * 100.0, 1) if paper_trades else None
 
+    activity_feed = []
+    if os.path.exists(ACTIVITY_LOG_FILE):
+        try:
+            with open(ACTIVITY_LOG_FILE, "r", encoding="utf-8") as f:
+                activity_feed = (json.load(f) or [])[:25]
+        except Exception:
+            pass
+
     return {
         "cfg": cfg,
         "state": state,
         "active_trade": active_trade,
         "paper_trades": paper_trades,
+        "activity_feed": activity_feed,
         "realized_pnl": round(realized_pnl, 2),
         "unrealized_pnl": round(unrealized_pnl, 2),
         "net_profit": net_profit,
@@ -189,6 +199,7 @@ def background_scanner_thread():
         current_user_config = load_runtime_config()
         sync_scanner_config(scanner, current_user_config)
         scanner_status["status"] = "Active & Scanning"
+        scanner.log_activity("SYSTEM", "Cloud Scanner Started (24/7 Render Worker)", f"Mode: {current_user_config.get('trading_mode', 'balanced').upper()} | Qty: {current_user_config.get('lot_size', 25)}")
     except Exception as e:
         scanner_status["status"] = f"Init Warning: {e}"
         print(f"[Worker Error] {e}")
@@ -253,6 +264,8 @@ def background_scanner_thread():
                         "Cloud scanner is active. Stay disciplined today! 🚀"
                     )
                     premarket_sent_date = current_date
+                    if scanner:
+                        scanner.log_activity("TELEGRAM", "Sent Pre-Market Wakeup Alert (09:10 AM)", f"Mode: {mode_label} | {lot_text}")
                 except Exception as ex:
                     print(f"[Pre-market Alert Error] {ex}")
 
@@ -276,6 +289,8 @@ def background_scanner_thread():
                         "Scanner active! Waiting for 5-min confirmed breakout. Stay tuned! 🔔"
                     )
                     orb_sent_date = current_date
+                    if scanner:
+                        scanner.log_activity("TELEGRAM", "Sent Opening Range Alert (09:30 AM ORB)", f"High: {orb_h} | Low: {orb_l} | 15m: {trend}")
                 except Exception as ex:
                     print(f"[ORB Alert Error] {ex}")
 
@@ -297,6 +312,8 @@ def background_scanner_thread():
                         "Session finished. Scanner resting until tomorrow 09:15 AM! 🛌"
                     )
                     wrap_sent_date = current_date
+                    if scanner:
+                        scanner.log_activity("TELEGRAM", "Sent Daily Market Wrap Alert (03:35 PM)", f"Trades: {trades_done}/{max_trades} | Net P&L: ₹{snap['net_profit']:+,.2f}")
                 except Exception as ex:
                     print(f"[Market Wrap Error] {ex}")
 
@@ -963,6 +980,53 @@ DASHBOARD_HTML = """
         </div>
     </div>
 
+    <!-- LIVE ALGO ACTIVITY & DECISION FEED -->
+    <div class="panel" style="margin-bottom: 24px;">
+        <div class="panel-header">
+            <div class="panel-title">🕒 Live Algo Activity &amp; Decision History (5-Min Heartbeat)</div>
+            <span class="mono" style="font-size: 11px; color: var(--green);">Auto-updating every 8s 🟢</span>
+        </div>
+        <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+            <table class="trades-table mono">
+                <thead>
+                    <tr>
+                        <th>IST Time</th>
+                        <th>Event</th>
+                        <th>Spot</th>
+                        <th>What Algo Checked / Decided</th>
+                        <th>Market Telemetry</th>
+                    </tr>
+                </thead>
+                <tbody id="activityFeedBody">
+                    {% for ev in activity_feed %}
+                    <tr>
+                        <td>{{ ev.time_ist }}</td>
+                        <td>
+                            {% if ev.category in ['TRADE', 'EXIT'] %}
+                            <span class="tag tag-green">{{ ev.category }}</span>
+                            {% elif ev.category in ['TELEGRAM', 'SYSTEM', 'RISK'] %}
+                            <span class="tag tag-purple">{{ ev.category }}</span>
+                            {% else %}
+                            <span class="tag tag-blue">{{ ev.category }}</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ ('₹' ~ ev.spot) if ev.spot else '--' }}</td>
+                        <td style="color: var(--text-primary);">{{ ev.title }}</td>
+                        <td style="color: var(--text-secondary);">{{ ev.detail }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not activity_feed %}
+                    <tr>
+                        <td colspan="5" style="text-align: center; color: var(--text-muted); padding: 18px;">
+                            Scanner initializing... Next 5-min closed candle scan will appear here automatically.
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
     <!-- AUDITED BACKTEST EVIDENCE TABLE -->
     <div class="panel">
         <div class="panel-header">
@@ -1168,6 +1232,31 @@ DASHBOARD_HTML = """
                     mText.innerText = data.is_market_open ? '🟢 MARKET OPEN' : '🔴 MARKET CLOSED';
                 }
             }
+            const jRes = await fetch('/api/journal');
+            const jData = await jRes.json();
+            const feedBody = document.getElementById('activityFeedBody');
+            if (feedBody && Array.isArray(jData.activity_feed) && jData.activity_feed.length > 0) {
+                feedBody.innerHTML = '';
+                jData.activity_feed.forEach(ev => {
+                    const tr = document.createElement('tr');
+                    const tagCls = (ev.category === 'TRADE' || ev.category === 'EXIT') ? 'tag-green' : ((ev.category === 'TELEGRAM' || ev.category === 'SYSTEM' || ev.category === 'RISK') ? 'tag-purple' : 'tag-blue');
+                    const cols = [
+                        { text: ev.time_ist || '', cls: '' },
+                        { html: `<span class="tag ${tagCls}">${String(ev.category || 'SCAN')}</span>` },
+                        { text: ev.spot ? `₹${ev.spot}` : '--' },
+                        { text: ev.title || '', style: 'color: var(--text-primary);' },
+                        { text: ev.detail || '', style: 'color: var(--text-secondary);' }
+                    ];
+                    cols.forEach(c => {
+                        const td = document.createElement('td');
+                        if (c.style) td.setAttribute('style', c.style);
+                        if (c.html) td.innerHTML = c.html;
+                        else td.textContent = c.text;
+                        tr.appendChild(td);
+                    });
+                    feedBody.appendChild(tr);
+                });
+            }
         } catch(e) {}
     }
     setInterval(refreshStatus, 8000);
@@ -1205,6 +1294,7 @@ def index():
         current_mode=cfg.get('trading_mode', 'balanced'),
         active_trade=snap["active_trade"],
         paper_trades=snap["paper_trades"],
+        activity_feed=snap["activity_feed"],
         net_profit=snap["net_profit"],
         net_profit_str=f"{snap['net_profit']:,.2f}",
         unrealized_pnl_str=f"{snap['unrealized_pnl']:,.2f}",
@@ -1337,6 +1427,7 @@ def api_journal():
         "trades": trades,
         "paper_trades": snap["paper_trades"],
         "active_trade": snap["active_trade"],
+        "activity_feed": snap["activity_feed"],
         "net_profit": snap["net_profit"],
         "account_val": snap["account_val"],
         "total_costs": snap["total_costs"],
