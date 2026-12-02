@@ -1,0 +1,177 @@
+[
+  {
+    "category": "TELEGRAM",
+    "detail": "Trades: 1/1 | Net P&L: \u20b9-362.00",
+    "spot": null,
+    "time_ist": "02-Dec 03:35:24 PM",
+    "title": "Sent Daily Market Wrap Alert (03:35 PM)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.22 | ORB: 25654.6 - 25808.95",
+    "spot": 25670.0,
+    "time_ist": "02-Dec 03:30:18 PM",
+    "title": "5m Candle 15:25 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.45 | ORB: 25654.6 - 25808.95",
+    "spot": 25597.85,
+    "time_ist": "02-Dec 03:25:14 PM",
+    "title": "5m Candle 15:20 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.03 | ORB: 25654.6 - 25808.95",
+    "spot": 25597.85,
+    "time_ist": "02-Dec 03:20:09 PM",
+    "title": "5m Candle 15:15 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.03 | ORB: 25654.6 - 25808.95",
+    "spot": 25597.55,
+    "time_ist": "02-Dec 03:15:05 PM",
+    "title": "5m Candle 15:10 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.12 | ORB: 25654.6 - 25808.95",
+    "spot": 25589.2,
+    "time_ist": "02-Dec 03:10:01 PM",
+    "title": "5m Candle 15:05 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.14 | ORB: 25654.6 - 25808.95",
+    "spot": 25591.7,
+    "time_ist": "02-Dec 03:05:57 PM",
+    "title": "5m Candle 15:00 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.04 | ORB: 25654.6 - 25808.95",
+    "spot": 25592.85,
+    "time_ist": "02-Dec 03:00:53 PM",
+    "title": "5m Candle 14:55 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.20 | ORB: 25654.6 - 25808.95",
+    "spot": 25618.65,
+    "time_ist": "02-Dec 02:55:49 PM",
+    "title": "5m Candle 14:50 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.18 | ORB: 25654.6 - 25808.95",
+    "spot": 25621.65,
+    "time_ist": "02-Dec 02:50:45 PM",
+    "title": "5m Candle 14:45 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.20 | ORB: 25654.6 - 25808.95",
+    "spot": 25633.4,
+    "time_ist": "02-Dec 02:45:41 PM",
+    "title": "5m Candle 14:40 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.31 | ORB: 25654.6 - 25808.95",
+    "spot": 25640.65,
+    "time_ist": "02-Dec 02:40:37 PM",
+    "title": "5m Candle 14:35 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.27 | ORB: 25654.6 - 25808.95",
+    "spot": 25629.8,
+    "time_ist": "02-Dec 02:35:33 PM",
+    "title": "5m Candle 14:30 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
+  },
+  {
+    "category": "EXIT",
+    "detail": "Exit \u20b9159.16 | Net P&L: \u20b9-362.00",
+    "spot": 25629.8,
+    "time_ist": "02-Dec 02:35:32 PM",
+    "title": "Paper Trade Closed: NIFTY 25600 PE (Stop-Loss Hit)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.04 | ORB: 25654.6 - 25808.95",
+    "spot": 25601.3,
+    "time_ist": "02-Dec 02:30:28 PM",
+    "title": "5m Candle 14:25 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9169.18)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.39 | ORB: 25654.6 - 25808.95",
+    "spot": 25594.85,
+    "time_ist": "02-Dec 02:25:23 PM",
+    "title": "5m Candle 14:20 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9172.36)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.31 | ORB: 25654.6 - 25808.95",
+    "spot": 25601.75,
+    "time_ist": "02-Dec 02:20:19 PM",
+    "title": "5m Candle 14:15 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9169.22)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.44 | ORB: 25654.6 - 25808.95",
+    "spot": 25606.05,
+    "time_ist": "02-Dec 02:15:15 PM",
+    "title": "5m Candle 14:10 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9167.31)"
+  },
+  {
+    "category": "SCAN",
+    "detail": "15m: BEARISH | KER: 0.73 | ORB: 25654.6 - 25808.95",
+    "spot": 25588.3,
+    "time_ist": "02-Dec 02:10:10 PM",
+    "title": "5m Candle 14:05 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9175.83)"
+  },
+  {
+    "category": "TRADE",
+    "detail": "Entry \u20b9171.56 | SL \u20b9160.0 (-11.6 pts) | Target \u20b9194.8 (+23.2 pts)",
+    "spot": 25597.6,
+    "time_ist": "02-Dec 02:05:06 PM",
+    "title": "Paper BUY Opened: NIFTY 25600 PE (25 Qty)"
+  },
+  {
+    "category": "FILTER",
+    "detail": "15m: BEARISH | KER: 0.39 | ORB: 25654.6 - 25808.95",
+    "spot": 25603.8,
+    "time_ist": "02-Dec 02:00:00 PM",
+    "title": "5m Candle 13:55 Scanned \u2014 Filtered: SuperTrend Green"
+  },
+  {
+    "category": "FILTER",
+    "detail": "15m: BEARISH | KER: 0.27 | ORB: 25654.6 - 25808.95",
+    "spot": 25612.3,
+    "time_ist": "02-Dec 01:55:57 PM",
+    "title": "5m Candle 13:50 Scanned \u2014 Filtered: SuperTrend Green"
+  },
+  {
+    "category": "FILTER",
+    "detail": "15m: BEARISH | KER: 0.23 | ORB: 25654.6 - 25808.95",
+    "spot": 25608.5,
+    "time_ist": "02-Dec 01:50:53 PM",
+    "title": "5m Candle 13:45 Scanned \u2014 Filtered: SuperTrend Green"
+  },
+  {
+    "category": "FILTER",
+    "detail": "15m: BEARISH | KER: 0.09 | ORB: 25654.6 - 25808.95",
+    "spot": 25603.7,
+    "time_ist": "02-Dec 01:45:49 PM",
+    "title": "5m Candle 13:40 Scanned \u2014 Filtered: Low Momentum KER 0.09 <= 0.22, SuperTrend Green"
+  },
+  {
+    "category": "FILTER",
+    "detail": "15m: BEARISH | KER: 0.01 | ORB: 25654.6 - 25808.95",
+    "spot": 25603.75,
+    "time_ist": "02-Dec 01:40:45 PM",
+    "title": "5m Candle 13:35 Scanned \u2014 Filtered: Low Momentum KER 0.01 <= 0.22, SuperTrend Green"
+  }
+]

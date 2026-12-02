@@ -13,10 +13,11 @@ import socket
 from datetime import datetime
 import pytz
 import pandas as pd
-from flask import Flask, jsonify, render_template_string, request
+from flask import Flask, jsonify, render_template_string, request, Response
 
 from live_scanner import LiveSignalScanner
 from telegram_notifier import AlertNotifier
+from persistence import persistence
 
 app = Flask(__name__)
 IST = pytz.timezone('Asia/Kolkata')
@@ -32,22 +33,13 @@ def load_runtime_config():
         "risk_reward_ratio": 2.0,
         "trading_mode": "balanced"
     }
-    if os.path.exists(CONFIG_FILE):
-        try:
-            with open(CONFIG_FILE, "r") as f:
-                saved = json.load(f)
-                default_cfg.update(saved)
-        except Exception:
-            pass
+    saved = persistence.get_json("runtime_config")
+    if isinstance(saved, dict):
+        default_cfg.update(saved)
     return default_cfg
 
 def save_runtime_config(cfg):
-    try:
-        with open(CONFIG_FILE, "w") as f:
-            json.dump(cfg, f, indent=4)
-        return True
-    except Exception:
-        return False
+    return persistence.set_json("runtime_config", cfg)
 
 DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
 STATE_FILE = os.path.join(DATA_DIR, "scanner_state.json")
@@ -96,60 +88,39 @@ def sync_scanner_config(target_scanner, cfg):
 
 
 def get_live_dashboard_snapshot():
-    """Reads shared disk state across all Gunicorn workers + live Paper Trade Book metrics."""
+    """Reads persistent DB / disk state across all Gunicorn workers + live Paper Trade Book metrics."""
     cfg = load_runtime_config()
     state = dict(scanner_status)
     state["is_market_open"] = is_market_open_now()
 
-    if os.path.exists(STATE_FILE):
-        try:
-            with open(STATE_FILE, "r", encoding="utf-8") as f:
-                saved_state = json.load(f)
-                state.update(saved_state)
-        except Exception:
-            pass
-    elif os.path.exists(SCAN_HISTORY_FILE):
-        try:
-            df_h = pd.read_csv(SCAN_HISTORY_FILE)
-            if not df_h.empty:
-                last = df_h.iloc[-1]
-                state["last_spot"] = float(last["spot"])
-                state["last_ker"] = float(last["ker"])
-                state["trend_15m"] = str(last["trend_15m"])
-                state["orb_high"] = float(last["orb_high"])
-                state["orb_low"] = float(last["orb_low"])
-                state["last_scan_ist"] = str(last["timestamp"])
-                state["status"] = "Active & Scanning"
-        except Exception:
-            pass
+    saved_state = persistence.get_json("scanner_state")
+    if isinstance(saved_state, dict):
+        state.update(saved_state)
+    else:
+        scans = persistence.get_list("live_scan_history", legacy_csv="live_scan_history.csv")
+        if scans:
+            last = scans[-1]
+            state["last_spot"] = float(last.get("spot", state["last_spot"]))
+            state["last_ker"] = float(last.get("ker", state["last_ker"]))
+            state["trend_15m"] = str(last.get("trend_15m", state["trend_15m"]))
+            state["orb_high"] = float(last.get("orb_high", state["orb_high"]))
+            state["orb_low"] = float(last.get("orb_low", state["orb_low"]))
+            state["last_scan_ist"] = str(last.get("timestamp", state["last_scan_ist"]))
+            state["status"] = "Active & Scanning"
 
     # Recompute market open status fresh on every request
     state["is_market_open"] = is_market_open_now()
 
     active_trade = None
-    if os.path.exists(ACTIVE_TRADE_FILE):
-        try:
-            with open(ACTIVE_TRADE_FILE, "r", encoding="utf-8") as f:
-                t = json.load(f)
-                if t and t.get("status") == "OPEN":
-                    active_trade = t
-        except Exception:
-            pass
+    t = persistence.get_json("active_paper_trade")
+    if isinstance(t, dict) and t.get("status") == "OPEN":
+        active_trade = t
 
-    paper_trades = []
-    realized_pnl = 0.0
-    total_costs = 0.0
-    wins = 0
-    if os.path.exists(PAPER_HISTORY_FILE):
-        try:
-            df_p = pd.read_csv(PAPER_HISTORY_FILE)
-            if not df_p.empty:
-                paper_trades = df_p.iloc[::-1].to_dict(orient="records")
-                realized_pnl = float(df_p["net_pnl"].sum())
-                total_costs = float(df_p["costs"].sum())
-                wins = int((df_p["net_pnl"] > 0).sum())
-        except Exception:
-            pass
+    raw_trades = persistence.get_list("paper_trades_history", legacy_csv="paper_trades_history.csv")
+    paper_trades = list(reversed(raw_trades))
+    realized_pnl = sum(float(r.get("net_pnl", 0.0)) for r in raw_trades)
+    total_costs = sum(float(r.get("costs", 0.0)) for r in raw_trades)
+    wins = sum(1 for r in raw_trades if float(r.get("net_pnl", 0.0)) > 0)
 
     today_str = datetime.now(IST).strftime("%Y-%m-%d")
     today_count = sum(1 for t in paper_trades if str(t.get("entry_time", "")).startswith(today_str))
@@ -164,13 +135,7 @@ def get_live_dashboard_snapshot():
     roi_pct = round((net_profit / initial_cap) * 100.0, 2) if initial_cap > 0 else 0.0
     win_rate = round((wins / len(paper_trades)) * 100.0, 1) if paper_trades else None
 
-    activity_feed = []
-    if os.path.exists(ACTIVITY_LOG_FILE):
-        try:
-            with open(ACTIVITY_LOG_FILE, "r", encoding="utf-8") as f:
-                activity_feed = (json.load(f) or [])[:25]
-        except Exception:
-            pass
+    activity_feed = persistence.get_list("activity_log")[:25]
 
     return {
         "cfg": cfg,
@@ -178,6 +143,7 @@ def get_live_dashboard_snapshot():
         "active_trade": active_trade,
         "paper_trades": paper_trades,
         "activity_feed": activity_feed,
+        "cloud_db_active": persistence.is_cloud_db_active(),
         "realized_pnl": round(realized_pnl, 2),
         "unrealized_pnl": round(unrealized_pnl, 2),
         "net_profit": net_profit,
@@ -851,10 +817,23 @@ DASHBOARD_HTML = """
                 </button>
             </div>
 
-            <div style="background: #0f172a; border-radius: 8px; padding: 14px; border: 1px solid var(--border-color); font-size: 12px; margin-bottom: 20px;">
+            <div style="background: #0f172a; border-radius: 8px; padding: 14px; border: 1px solid var(--border-color); font-size: 12px; margin-bottom: 14px;">
                 <strong style="color: var(--text-primary); display: block; margin-bottom: 6px;">📱 Groww Execution Rule:</strong>
                 <span style="color: var(--text-secondary); line-height: 1.5; display: block;">
                     Alert aate hi Groww mein buy punch karein. Stop-loss aur target alert mein likhe points ke according daal dein.
+                </span>
+            </div>
+
+            <!-- DATA PERSISTENCE STATUS & BACKUP -->
+            <div style="background: #090d16; border-radius: 8px; padding: 12px; border: 1px solid {{ 'rgba(16, 185, 129, 0.4)' if cloud_db_active else 'rgba(245, 158, 11, 0.4)' }}; font-size: 12px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <strong style="color: {{ 'var(--green)' if cloud_db_active else '#f59e0b' }};">
+                        {{ '🗄️ Permanent Cloud DB Active' if cloud_db_active else '⚠️ Ephemeral Disk Mode' }}
+                    </strong>
+                    <a href="/api/backup" style="color: #38bdf8; text-decoration: none; font-weight: 600;">⬇️ Download Backup</a>
+                </div>
+                <span style="color: var(--text-muted); font-size: 11px; display: block; line-height: 1.4;">
+                    {{ 'PostgreSQL connected: git commits aur server restarts par data 100% safe rahega.' if cloud_db_active else 'Render Env me free PostgreSQL DATABASE_URL add karein taaki git commit par data kabhi na jaaye.' }}
                 </span>
             </div>
 
@@ -1295,6 +1274,7 @@ def index():
         active_trade=snap["active_trade"],
         paper_trades=snap["paper_trades"],
         activity_feed=snap["activity_feed"],
+        cloud_db_active=snap["cloud_db_active"],
         net_profit=snap["net_profit"],
         net_profit_str=f"{snap['net_profit']:,.2f}",
         unrealized_pnl_str=f"{snap['unrealized_pnl']:,.2f}",
@@ -1314,6 +1294,7 @@ def health():
         "status": "healthy",
         "service": "nifty_options_algo",
         "timestamp_ist": datetime.now(IST).isoformat(),
+        "cloud_db_active": snap["cloud_db_active"],
         "today_trades": st["today_trades"],
         "max_trades": cfg["max_trades_per_day"],
         "trading_mode": cfg.get("trading_mode", "balanced"),
@@ -1403,26 +1384,12 @@ def test_alert():
 @app.route("/api/journal")
 def api_journal():
     snap = get_live_dashboard_snapshot()
-    journal_path = os.path.join(DATA_DIR, "live_trade_journal.csv")
-
-    trades = []
-    if os.path.exists(journal_path):
-        try:
-            df_j = pd.read_csv(journal_path)
-            trades = df_j.to_dict(orient="records")
-        except Exception:
-            pass
-
-    recent_scans = []
-    if os.path.exists(SCAN_HISTORY_FILE):
-        try:
-            df_h = pd.read_csv(SCAN_HISTORY_FILE)
-            recent_scans = df_h.tail(20).to_dict(orient="records")
-        except Exception:
-            pass
+    trades = persistence.get_list("live_trade_journal", legacy_csv="live_trade_journal.csv")
+    recent_scans = persistence.get_list("live_scan_history", legacy_csv="live_scan_history.csv")[-20:]
 
     return jsonify({
         "success": True,
+        "cloud_db_active": snap["cloud_db_active"],
         "total_trades_logged": len(trades),
         "trades": trades,
         "paper_trades": snap["paper_trades"],
@@ -1433,6 +1400,26 @@ def api_journal():
         "total_costs": snap["total_costs"],
         "recent_scans": recent_scans
     }), 200
+
+
+@app.route("/api/backup", methods=["GET"])
+def api_backup():
+    payload = persistence.export_backup()
+    return Response(
+        json.dumps(payload, indent=2),
+        mimetype="application/json",
+        headers={"Content-Disposition": "attachment; filename=nifty_algo_backup.json"}
+    )
+
+
+@app.route("/api/restore", methods=["POST"])
+def api_restore():
+    try:
+        payload = request.get_json() or {}
+        restored = persistence.restore_backup(payload)
+        return jsonify({"success": True, "restored_keys": restored}), 200
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 400
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 10000))

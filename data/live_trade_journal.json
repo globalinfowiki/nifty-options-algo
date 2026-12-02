@@ -1,0 +1,14 @@
+[
+  {
+    "candle_time": "2026-12-02 14:00:00+05:30",
+    "entry_price": 171.56,
+    "qty": 25,
+    "reason": "BALANCED ORB + 15m BEARISH (KER 0.51)",
+    "sl_price": 160.0,
+    "spot": 25597.6,
+    "strike": 25600,
+    "target_price": 194.8,
+    "timestamp": "2026-12-02 08:35:06",
+    "type": "PE"
+  }
+]

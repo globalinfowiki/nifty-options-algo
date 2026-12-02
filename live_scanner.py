@@ -18,6 +18,7 @@ from data_loader import MarketDataLoader
 from strategy import MomentumOptionStrategy
 from option_engine import OptionPricingEngine
 from telegram_notifier import AlertNotifier
+from persistence import persistence
 
 IST = pytz.timezone("Asia/Kolkata")
 
@@ -53,22 +54,15 @@ class LiveSignalScanner:
         self.today_trades_done = self._count_today_trades()
 
     def log_activity(self, category, title, detail="", spot=None):
-        """Appends a timestamped activity event to data/activity_log.json (latest 50 kept)."""
-        events = []
-        if os.path.exists(self.activity_path):
-            try:
-                with open(self.activity_path, "r", encoding="utf-8") as f:
-                    events = json.load(f) or []
-            except Exception:
-                events = []
-        events.insert(0, {
+        """Appends a timestamped activity event to persistent storage (latest 50 kept)."""
+        ev = {
             "time_ist": datetime.now(IST).strftime("%d-%b %I:%M:%S %p"),
             "category": category,
             "title": title,
             "detail": detail,
             "spot": round(float(spot), 2) if spot is not None else None
-        })
-        _atomic_write_json(self.activity_path, events[:50])
+        }
+        persistence.append_to_list("activity_log", ev, max_items=50, prepend=True)
 
     def _explain_decision(self, eval_candle, candle_time, spot_price, orb_high, orb_low, trend_15m, ker, signal):
         """Produces a clear human-readable reason for what the algo decided on this candle."""
@@ -104,70 +98,58 @@ class LiveSignalScanner:
         return "Filtered: " + ", ".join(blockers)
 
     def _load_active_trade(self):
-        if os.path.exists(self.active_trade_path):
-            try:
-                with open(self.active_trade_path, "r", encoding="utf-8") as f:
-                    trade = json.load(f)
-                if trade and trade.get("status") == "OPEN":
-                    return trade
-            except Exception:
-                pass
+        trade = persistence.get_json("active_paper_trade")
+        if trade and trade.get("status") == "OPEN":
+            return trade
         return None
 
     def _save_active_trade(self, trade):
         if trade is None:
+            persistence.set_json("active_paper_trade", None)
             if os.path.exists(self.active_trade_path):
                 try:
                     os.remove(self.active_trade_path)
                 except Exception:
                     pass
         else:
-            _atomic_write_json(self.active_trade_path, trade)
+            persistence.set_json("active_paper_trade", trade)
 
     def _count_today_trades(self):
         today_str = datetime.now(IST).strftime("%Y-%m-%d")
-        count = 0
-        if os.path.exists(self.paper_history_path):
-            try:
-                df_p = pd.read_csv(self.paper_history_path)
-                if not df_p.empty and "entry_time" in df_p.columns:
-                    count += int(df_p["entry_time"].astype(str).str.startswith(today_str).sum())
-            except Exception:
-                pass
+        records = persistence.get_list("paper_trades_history", legacy_csv="paper_trades_history.csv")
+        count = sum(1 for r in records if str(r.get("entry_time", "")).startswith(today_str))
         if self.active_trade and str(self.active_trade.get("entry_time", "")).startswith(today_str):
             count += 1
         return count
 
     def _get_today_realized_pnl(self):
         today_str = datetime.now(IST).strftime("%Y-%m-%d")
-        if os.path.exists(self.paper_history_path):
-            try:
-                df_p = pd.read_csv(self.paper_history_path)
-                if not df_p.empty and "entry_time" in df_p.columns:
-                    sub = df_p[df_p["entry_time"].astype(str).str.startswith(today_str)]
-                    return float(sub["net_pnl"].sum())
-            except Exception:
-                pass
-        return 0.0
+        records = persistence.get_list("paper_trades_history", legacy_csv="paper_trades_history.csv")
+        return float(sum(float(r.get("net_pnl", 0.0)) for r in records if str(r.get("entry_time", "")).startswith(today_str)))
 
     def _record_closed_trade(self, trade):
+        record = {
+            "entry_time": trade["entry_time"],
+            "exit_time": trade["exit_time"],
+            "type": trade["type"],
+            "strike": trade["strike"],
+            "qty": trade["qty"],
+            "entry_spot": round(trade["entry_spot"], 2),
+            "exit_spot": round(trade["exit_spot"], 2),
+            "entry_premium": round(trade["entry_premium"], 2),
+            "exit_premium": round(trade["exit_premium"], 2),
+            "gross_pnl": round(trade["gross_pnl"], 2),
+            "costs": round(trade["costs"], 2),
+            "net_pnl": round(trade["net_pnl"], 2),
+            "exit_reason": trade["exit_reason"]
+        }
+        persistence.append_to_list("paper_trades_history", record, legacy_csv="paper_trades_history.csv")
         is_new = not os.path.exists(self.paper_history_path)
-        cols = [
-            "entry_time", "exit_time", "type", "strike", "qty",
-            "entry_spot", "exit_spot", "entry_premium", "exit_premium",
-            "gross_pnl", "costs", "net_pnl", "exit_reason"
-        ]
-        row_vals = [
-            trade["entry_time"], trade["exit_time"], trade["type"], trade["strike"], trade["qty"],
-            round(trade["entry_spot"], 2), round(trade["exit_spot"], 2),
-            round(trade["entry_premium"], 2), round(trade["exit_premium"], 2),
-            round(trade["gross_pnl"], 2), round(trade["costs"], 2),
-            round(trade["net_pnl"], 2), trade["exit_reason"]
-        ]
+        cols = list(record.keys())
         with open(self.paper_history_path, "a", encoding="utf-8") as f:
             if is_new:
                 f.write(",".join(cols) + "\n")
-            f.write(",".join(str(v) for v in row_vals) + "\n")
+            f.write(",".join(str(record[c]) for c in cols) + "\n")
 
     def _evaluate_active_trade(self, eval_candle, candle_time):
         """Evaluates open paper trade against newly closed 5m candle using exact Backtester rules."""
@@ -328,7 +310,7 @@ class LiveSignalScanner:
             "is_market_open": market_open,
             "updated_at_ist": now_ist.isoformat()
         }
-        _atomic_write_json(self.state_path, state)
+        persistence.set_json("scanner_state", state)
 
     def scan_once(self):
         """Scans latest closed 5m candle, manages open paper position, and fires validated entries."""
@@ -382,14 +364,25 @@ class LiveSignalScanner:
         if self.active_trade is not None:
             self._evaluate_active_trade(eval_candle, candle_time)
 
-        # 2. Record scan into daily audit CSV
+        # 2. Record scan into daily audit log (DB + CSV)
         try:
+            scan_rec = {
+                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                "candle_time": str(candle_time),
+                "spot": round(spot_price, 2),
+                "trend_15m": trend_15m,
+                "ker": round(ker, 2),
+                "orb_high": round(orb_high, 2),
+                "orb_low": round(orb_low, 2),
+                "signal": int(signal),
+            }
+            persistence.append_to_list("live_scan_history", scan_rec, max_items=200, legacy_csv="live_scan_history.csv")
             log_path = os.path.join(self.data_dir, "live_scan_history.csv")
             is_new = not os.path.exists(log_path)
             with open(log_path, "a", encoding="utf-8") as f:
                 if is_new:
                     f.write("timestamp,candle_time,spot,trend_15m,ker,orb_high,orb_low,signal\n")
-                f.write(f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')},{candle_time},{spot_price:.2f},{trend_15m},{ker:.2f},{orb_high:.2f},{orb_low:.2f},{signal}\n")
+                f.write(f"{scan_rec['timestamp']},{candle_time},{spot_price:.2f},{trend_15m},{ker:.2f},{orb_high:.2f},{orb_low:.2f},{signal}\n")
         except Exception as e_log:
             print(f"[Log Error] {e_log}")
 
@@ -473,14 +466,27 @@ class LiveSignalScanner:
             }
             self._save_active_trade(self.active_trade)
 
-            # Record entry signal in live trade journal CSV
+            # Record entry signal in live trade journal (DB + CSV)
             try:
+                sig_rec = {
+                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "candle_time": str(candle_time),
+                    "type": option_type,
+                    "strike": int(strike),
+                    "spot": round(spot_price, 2),
+                    "entry_price": round(entry_price, 2),
+                    "sl_price": round(sl_price, 2),
+                    "target_price": round(target_price, 2),
+                    "qty": int(self.config.LOT_SIZE),
+                    "reason": reason,
+                }
+                persistence.append_to_list("live_trade_journal", sig_rec, legacy_csv="live_trade_journal.csv")
                 journal_path = os.path.join(self.data_dir, "live_trade_journal.csv")
                 is_new_j = not os.path.exists(journal_path)
                 with open(journal_path, "a", encoding="utf-8") as f_j:
                     if is_new_j:
                         f_j.write("timestamp,candle_time,type,strike,spot,entry_price,sl_price,target_price,qty,reason\n")
-                    f_j.write(f"{datetime.now().strftime('%Y-%m-%d %H:%M:%S')},{candle_time},{option_type},{strike},{spot_price:.2f},{entry_price:.2f},{sl_price:.2f},{target_price:.2f},{self.config.LOT_SIZE},{reason}\n")
+                    f_j.write(f"{sig_rec['timestamp']},{candle_time},{option_type},{strike},{spot_price:.2f},{entry_price:.2f},{sl_price:.2f},{target_price:.2f},{self.config.LOT_SIZE},{reason}\n")
             except Exception as e_j:
                 print(f"[Journal Error] {e_j}")
 

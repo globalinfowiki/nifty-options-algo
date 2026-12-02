@@ -1,0 +1,17 @@
+[
+  {
+    "costs": 52.0,
+    "entry_premium": 171.56,
+    "entry_spot": 25597.6,
+    "entry_time": "2026-12-02 14:00:00+05:30",
+    "exit_premium": 159.16,
+    "exit_reason": "Stop-Loss Hit",
+    "exit_spot": 25629.8,
+    "exit_time": "2026-12-02 14:30:00+05:30",
+    "gross_pnl": -310.0,
+    "net_pnl": -362.0,
+    "qty": 25,
+    "strike": 25600,
+    "type": "PE"
+  }
+]
