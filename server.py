@@ -136,6 +136,7 @@ def get_live_dashboard_snapshot():
     win_rate = round((wins / len(paper_trades)) * 100.0, 1) if paper_trades else None
 
     activity_feed = persistence.get_list("activity_log")[:25]
+    signal_logs = list(reversed(persistence.get_list("live_trade_journal", legacy_csv="live_trade_journal.csv")))
 
     return {
         "cfg": cfg,
@@ -143,6 +144,7 @@ def get_live_dashboard_snapshot():
         "active_trade": active_trade,
         "paper_trades": paper_trades,
         "activity_feed": activity_feed,
+        "signal_logs": signal_logs,
         "realized_pnl": round(realized_pnl, 2),
         "unrealized_pnl": round(unrealized_pnl, 2),
         "net_profit": net_profit,
@@ -929,7 +931,7 @@ DASHBOARD_HTML = """
                         <th>Status / Reason</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="paperTradesBody">
                     {% if active_trade %}
                     <tr style="background: rgba(59, 130, 246, 0.08);">
                         <td>{{ active_trade.entry_time }}</td>
@@ -1011,71 +1013,44 @@ DASHBOARD_HTML = """
         </div>
     </div>
 
-    <!-- AUDITED BACKTEST EVIDENCE TABLE -->
+    <!-- LIVE SIGNAL ALERTS JOURNAL (LATEST REAL LOGS ONLY) -->
     <div class="panel">
         <div class="panel-header">
-            <div class="panel-title">📊 Audited 60-Day Verification Evidence (₹5,000 Capital)</div>
-            <span class="mono" style="font-size: 12px; color: var(--green);">Net Return: +28.86% 🟢</span>
+            <div class="panel-title">🔔 Live Signal Alerts Log (Latest Sessions)</div>
+            <span class="mono" style="font-size: 12px; color: var(--accent);">Real-Time Signal History 🟢</span>
         </div>
         <div class="table-responsive">
             <table class="trades-table mono">
                 <thead>
                     <tr>
-                        <th>Date &amp; Time</th>
+                        <th>Candle Time (IST)</th>
                         <th>Type</th>
                         <th>Strike</th>
-                        <th>Entry</th>
-                        <th>Exit</th>
-                        <th>Net P&amp;L</th>
-                        <th>Exit Reason</th>
+                        <th>Spot Price</th>
+                        <th>Est. Entry</th>
+                        <th>SL / Target</th>
+                        <th>Signal Reason</th>
                     </tr>
                 </thead>
-                <tbody>
+                <tbody id="signalLogsBody">
+                    {% for sig in signal_logs %}
                     <tr>
-                        <td>21-Oct 10:35</td>
-                        <td><span class="tag tag-purple">PE</span></td>
-                        <td>22950 PE</td>
-                        <td>₹144.32</td>
-                        <td>₹182.80</td>
-                        <td style="color: var(--green);">+₹910.01</td>
-                        <td>Target Hit (1:2 R:R)</td>
+                        <td>{{ sig.candle_time }}</td>
+                        <td><span class="tag {{ 'tag-green' if sig.type == 'CE' else 'tag-purple' }}">{{ sig.type }}</span></td>
+                        <td>NIFTY {{ sig.strike }} {{ sig.type }}</td>
+                        <td>₹{{ sig.spot }}</td>
+                        <td>₹{{ sig.entry_price }}</td>
+                        <td>SL ₹{{ sig.sl_price }} / TGT ₹{{ sig.target_price }}</td>
+                        <td>{{ sig.reason }}</td>
                     </tr>
+                    {% endfor %}
+                    {% if not signal_logs %}
                     <tr>
-                        <td>08-Oct 09:40</td>
-                        <td><span class="tag tag-purple">PE</span></td>
-                        <td>22450 PE</td>
-                        <td>₹104.23</td>
-                        <td>₹110.51</td>
-                        <td style="color: var(--green);">+₹104.92</td>
-                        <td>Trailed Stop (+0.5R Locked)</td>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 18px;">
+                            No live signals fired yet in current retention window. Next breakout alert will log here.
+                        </td>
                     </tr>
-                    <tr>
-                        <td>05-Oct 10:20</td>
-                        <td><span class="tag tag-purple">PE</span></td>
-                        <td>22500 PE</td>
-                        <td>₹155.24</td>
-                        <td>₹167.41</td>
-                        <td style="color: var(--green);">+₹252.26</td>
-                        <td>Time-Stop Exit (Theta Shield)</td>
-                    </tr>
-                    <tr>
-                        <td>28-Sep 09:30</td>
-                        <td><span class="tag tag-purple">PE</span></td>
-                        <td>22900 PE</td>
-                        <td>₹112.51</td>
-                        <td>₹142.28</td>
-                        <td style="color: var(--green);">+₹692.28</td>
-                        <td>Target Hit (1:2 R:R)</td>
-                    </tr>
-                    <tr>
-                        <td>25-Sep 13:20</td>
-                        <td><span class="tag tag-purple">PE</span></td>
-                        <td>23050 PE</td>
-                        <td>₹50.80</td>
-                        <td>₹43.39</td>
-                        <td style="color: var(--red);">-₹237.35</td>
-                        <td>Stop-Loss Hit</td>
-                    </tr>
+                    {% endif %}
                 </tbody>
             </table>
         </div>
@@ -1241,6 +1216,70 @@ DASHBOARD_HTML = """
                     feedBody.appendChild(tr);
                 });
             }
+            const paperBody = document.getElementById('paperTradesBody');
+            if (paperBody) {
+                const rows = [];
+                if (jData.active_trade) {
+                    const a = jData.active_trade;
+                    rows.push([
+                        a.entry_time || '',
+                        `NIFTY ${a.strike} ${a.type}`,
+                        String(a.qty || 25),
+                        `₹${a.entry_premium}`,
+                        `₹${a.current_ltp} (Live)`,
+                        `₹${Number(a.unrealized_pnl || 0).toFixed(2)}`,
+                        `OPEN (SL ₹${a.sl_price} / TGT ₹${a.target_price})`
+                    ]);
+                }
+                if (Array.isArray(jData.paper_trades)) {
+                    jData.paper_trades.forEach(t => {
+                        rows.push([
+                            t.entry_time || '',
+                            `NIFTY ${t.strike} ${t.type}`,
+                            String(t.qty || 25),
+                            `₹${t.entry_premium}`,
+                            `₹${t.exit_premium}`,
+                            `₹${Number(t.net_pnl || 0).toFixed(2)}`,
+                            t.exit_reason || ''
+                        ]);
+                    });
+                }
+                if (rows.length > 0) {
+                    paperBody.innerHTML = '';
+                    rows.forEach(vals => {
+                        const tr = document.createElement('tr');
+                        vals.forEach((v, idx) => {
+                            const td = document.createElement('td');
+                            td.textContent = v;
+                            if (idx === 5) td.style.color = v.includes('-') ? 'var(--red)' : 'var(--green)';
+                            tr.appendChild(td);
+                        });
+                        paperBody.appendChild(tr);
+                    });
+                }
+            }
+            const sigBody = document.getElementById('signalLogsBody');
+            if (sigBody && Array.isArray(jData.trades) && jData.trades.length > 0) {
+                sigBody.innerHTML = '';
+                [...jData.trades].reverse().forEach(s => {
+                    const tr = document.createElement('tr');
+                    const vals = [
+                        s.candle_time || '',
+                        s.type || '',
+                        `NIFTY ${s.strike} ${s.type}`,
+                        `₹${s.spot}`,
+                        `₹${s.entry_price}`,
+                        `SL ₹${s.sl_price} / TGT ₹${s.target_price}`,
+                        s.reason || ''
+                    ];
+                    vals.forEach(v => {
+                        const td = document.createElement('td');
+                        td.textContent = v;
+                        tr.appendChild(td);
+                    });
+                    sigBody.appendChild(tr);
+                });
+            }
         } catch(e) {}
     }
     async function uploadBackupFile(input) {
@@ -1302,6 +1341,7 @@ def index():
         active_trade=snap["active_trade"],
         paper_trades=snap["paper_trades"],
         activity_feed=snap["activity_feed"],
+        signal_logs=snap["signal_logs"],
         net_profit=snap["net_profit"],
         net_profit_str=f"{snap['net_profit']:,.2f}",
         unrealized_pnl_str=f"{snap['unrealized_pnl']:,.2f}",
