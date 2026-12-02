@@ -49,6 +49,12 @@ def save_runtime_config(cfg):
     except Exception:
         return False
 
+DATA_DIR = os.path.join(os.path.dirname(__file__), "data")
+STATE_FILE = os.path.join(DATA_DIR, "scanner_state.json")
+ACTIVE_TRADE_FILE = os.path.join(DATA_DIR, "active_paper_trade.json")
+PAPER_HISTORY_FILE = os.path.join(DATA_DIR, "paper_trades_history.csv")
+SCAN_HISTORY_FILE = os.path.join(DATA_DIR, "live_scan_history.csv")
+
 current_user_config = load_runtime_config()
 
 scanner = None
@@ -65,6 +71,7 @@ scanner_status = {
     "is_market_open": False
 }
 
+
 def is_market_open_now():
     now_ist = datetime.now(IST)
     if now_ist.weekday() > 4:  # Saturday or Sunday
@@ -73,22 +80,114 @@ def is_market_open_now():
     market_close = now_ist.replace(hour=15, minute=30, second=0, microsecond=0)
     return market_open <= now_ist <= market_close
 
+
+def sync_scanner_config(target_scanner, cfg):
+    if not target_scanner:
+        return
+    target_scanner.config.INITIAL_CAPITAL = float(cfg["initial_capital"])
+    target_scanner.config.LOT_SIZE = int(cfg["lot_size"])
+    target_scanner.config.MAX_TRADES_PER_DAY = int(cfg["max_trades_per_day"])
+    target_scanner.config.MAX_DAILY_LOSS = float(cfg["max_daily_loss"])
+    target_scanner.config.RISK_REWARD_RATIO = float(cfg["risk_reward_ratio"])
+    mode = str(cfg.get("trading_mode", "balanced")).lower()
+    target_scanner.config.TRADING_MODE = mode
+    target_scanner.strategy.config.TRADING_MODE = mode
+
+
+def get_live_dashboard_snapshot():
+    """Reads shared disk state across all Gunicorn workers + live Paper Trade Book metrics."""
+    cfg = load_runtime_config()
+    state = dict(scanner_status)
+    state["is_market_open"] = is_market_open_now()
+
+    if os.path.exists(STATE_FILE):
+        try:
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
+                saved_state = json.load(f)
+                state.update(saved_state)
+        except Exception:
+            pass
+    elif os.path.exists(SCAN_HISTORY_FILE):
+        try:
+            df_h = pd.read_csv(SCAN_HISTORY_FILE)
+            if not df_h.empty:
+                last = df_h.iloc[-1]
+                state["last_spot"] = float(last["spot"])
+                state["last_ker"] = float(last["ker"])
+                state["trend_15m"] = str(last["trend_15m"])
+                state["orb_high"] = float(last["orb_high"])
+                state["orb_low"] = float(last["orb_low"])
+                state["last_scan_ist"] = str(last["timestamp"])
+                state["status"] = "Active & Scanning"
+        except Exception:
+            pass
+
+    # Recompute market open status fresh on every request
+    state["is_market_open"] = is_market_open_now()
+
+    active_trade = None
+    if os.path.exists(ACTIVE_TRADE_FILE):
+        try:
+            with open(ACTIVE_TRADE_FILE, "r", encoding="utf-8") as f:
+                t = json.load(f)
+                if t and t.get("status") == "OPEN":
+                    active_trade = t
+        except Exception:
+            pass
+
+    paper_trades = []
+    realized_pnl = 0.0
+    total_costs = 0.0
+    wins = 0
+    if os.path.exists(PAPER_HISTORY_FILE):
+        try:
+            df_p = pd.read_csv(PAPER_HISTORY_FILE)
+            if not df_p.empty:
+                paper_trades = df_p.iloc[::-1].to_dict(orient="records")
+                realized_pnl = float(df_p["net_pnl"].sum())
+                total_costs = float(df_p["costs"].sum())
+                wins = int((df_p["net_pnl"] > 0).sum())
+        except Exception:
+            pass
+
+    today_str = datetime.now(IST).strftime("%Y-%m-%d")
+    today_count = sum(1 for t in paper_trades if str(t.get("entry_time", "")).startswith(today_str))
+    if active_trade and str(active_trade.get("entry_time", "")).startswith(today_str):
+        today_count += 1
+    state["today_trades"] = today_count
+
+    unrealized_pnl = float(active_trade.get("unrealized_pnl", 0.0)) if active_trade else 0.0
+    net_profit = round(realized_pnl + unrealized_pnl, 2)
+    initial_cap = float(cfg["initial_capital"])
+    account_val = round(initial_cap + net_profit, 2)
+    roi_pct = round((net_profit / initial_cap) * 100.0, 2) if initial_cap > 0 else 0.0
+    win_rate = round((wins / len(paper_trades)) * 100.0, 1) if paper_trades else None
+
+    return {
+        "cfg": cfg,
+        "state": state,
+        "active_trade": active_trade,
+        "paper_trades": paper_trades,
+        "realized_pnl": round(realized_pnl, 2),
+        "unrealized_pnl": round(unrealized_pnl, 2),
+        "net_profit": net_profit,
+        "account_val": account_val,
+        "total_costs": round(total_costs, 2),
+        "total_executed": len(paper_trades),
+        "roi_pct": roi_pct,
+        "win_rate_live": win_rate
+    }
+
+
 def background_scanner_thread():
     global scanner, scanner_status, current_user_config
     print("[Render Background Worker] Initializing Nifty Scanner...")
     time.sleep(5)
-    
+
     try:
         scanner = LiveSignalScanner()
-        # Apply active user configuration
-        scanner.config.INITIAL_CAPITAL = float(current_user_config["initial_capital"])
-        scanner.config.LOT_SIZE = int(current_user_config["lot_size"])
-        scanner.config.MAX_TRADES_PER_DAY = int(current_user_config["max_trades_per_day"])
-        scanner.config.MAX_DAILY_LOSS = float(current_user_config["max_daily_loss"])
-        scanner.config.RISK_REWARD_RATIO = float(current_user_config["risk_reward_ratio"])
-        mode = current_user_config.get("trading_mode", "balanced")
-        scanner.config.TRADING_MODE = mode
-        scanner.strategy.config.TRADING_MODE = mode
+        current_user_config = load_runtime_config()
+        sync_scanner_config(scanner, current_user_config)
         scanner_status["status"] = "Active & Scanning"
     except Exception as e:
         scanner_status["status"] = f"Init Warning: {e}"
@@ -103,13 +202,37 @@ def background_scanner_thread():
         try:
             now_ist = datetime.now(IST)
             current_date = now_ist.date()
-            
+
+            # Always reload latest runtime settings saved from any Gunicorn worker
+            current_user_config = load_runtime_config()
+            if scanner:
+                sync_scanner_config(scanner, current_user_config)
+
             # Reset daily trade counter at start of each trading day
             if last_scan_date != current_date:
                 if scanner:
-                    scanner.today_trades_done = 0
+                    scanner.today_trades_done = scanner._count_today_trades()
                 last_scan_date = current_date
-                scanner_status["today_trades"] = 0
+                scanner_status["today_trades"] = scanner.today_trades_done if scanner else 0
+
+            market_open = is_market_open_now()
+            scanner_status["is_market_open"] = market_open
+
+            # Run scan first so ORB/Spot state is completely up-to-date before timed Telegram alerts
+            if scanner:
+                print(f"[Worker] Checking market (Open: {market_open}) at {now_ist.strftime('%H:%M:%S IST')}...")
+                scan_res = scanner.scan_once()
+                if scan_res:
+                    scanner_status["last_spot"] = scan_res.get("spot", scanner_status["last_spot"])
+                    scanner_status["last_ker"] = scan_res.get("ker", scanner_status["last_ker"])
+                    scanner_status["trend_15m"] = scan_res.get("trend_15m", scanner_status["trend_15m"])
+                    scanner_status["orb_high"] = scan_res.get("orb_high", scanner_status["orb_high"])
+                    scanner_status["orb_low"] = scan_res.get("orb_low", scanner_status["orb_low"])
+                    if scan_res.get("trade"):
+                        scanner_status["last_signal"] = scan_res["trade"]
+
+                scanner_status["last_scan_ist"] = now_ist.strftime("%d-%b-%Y %I:%M:%S %p") + ("" if market_open else " (Market Closed)")
+                scanner_status["today_trades"] = scanner.today_trades_done
 
             # 1. Automated Pre-Market Good Morning Ping (09:10 AM Mon-Fri)
             if now_ist.weekday() < 5 and now_ist.hour == 9 and 10 <= now_ist.minute <= 14 and premarket_sent_date != current_date:
@@ -133,21 +256,22 @@ def background_scanner_thread():
                 except Exception as ex:
                     print(f"[Pre-market Alert Error] {ex}")
 
-            # 2. Automated Opening Range Ready Ping (09:31 AM Mon-Fri)
-            if now_ist.weekday() < 5 and now_ist.hour == 9 and 31 <= now_ist.minute <= 36 and orb_sent_date != current_date:
+            # 2. Automated Opening Range Ready Ping (09:31 - 09:38 AM Mon-Fri, AFTER 09:30 scan)
+            if now_ist.weekday() < 5 and now_ist.hour == 9 and 31 <= now_ist.minute <= 38 and orb_sent_date != current_date:
                 try:
                     notifier = AlertNotifier()
-                    orb_h = scanner_status.get('orb_high', 0.0)
-                    orb_l = scanner_status.get('orb_low', 0.0)
-                    trend = scanner_status.get('trend_15m', 'NEUTRAL')
+                    orb_h = scanner_status.get("orb_high", 0.0)
+                    orb_l = scanner_status.get("orb_low", 0.0)
+                    trend = scanner_status.get("trend_15m", "NEUTRAL")
+                    mode_label = current_user_config.get("trading_mode", "balanced").upper()
                     notifier.send_telegram_message(
                         "🎯 *OPENING RANGE READY (09:30 AM)*\n"
                         "━━━━━━━━━━━━━━━━━━━━\n"
-                        "⏰ *Time:* 09:31 AM IST\n"
+                        f"⏰ *Time:* {now_ist.strftime('%I:%M %p')} IST\n"
                         f"📈 *ORB High:* ₹{orb_h:,.2f}\n"
                         f"📉 *ORB Low:* ₹{orb_l:,.2f}\n"
                         f"📊 *15m Trend:* {trend}\n"
-                        "⚡ *Mode:* BALANCED (Targeting 40-50 pts momentum)\n"
+                        f"⚡ *Mode:* {mode_label}\n"
                         "━━━━━━━━━━━━━━━━━━━━\n"
                         "Scanner active! Waiting for 5-min confirmed breakout. Stay tuned! 🔔"
                     )
@@ -159,38 +283,22 @@ def background_scanner_thread():
             if now_ist.weekday() < 5 and now_ist.hour == 15 and 35 <= now_ist.minute <= 40 and wrap_sent_date != current_date:
                 try:
                     notifier = AlertNotifier()
-                    trades_done = scanner_status["today_trades"]
-                    max_trades = current_user_config.get("max_trades_per_day", 1)
+                    snap = get_live_dashboard_snapshot()
+                    trades_done = snap["state"]["today_trades"]
+                    max_trades = snap["cfg"].get("max_trades_per_day", 1)
                     notifier.send_telegram_message(
                         "🏁 *DAILY MARKET WRAP (NSE CLOSED)*\n"
                         "━━━━━━━━━━━━━━━━━━━━\n"
                         "⏰ *Time:* 03:35 PM IST\n"
                         f"📊 *Today Trades Taken:* {trades_done} / {max_trades}\n"
-                        f"📈 *Nifty Close Reference:* ₹{scanner_status['last_spot']}\n"
+                        f"💰 *Live Paper Net P&L:* ₹{snap['net_profit']:+,.2f}\n"
+                        f"📈 *Nifty Close Reference:* ₹{snap['state']['last_spot']}\n"
                         "━━━━━━━━━━━━━━━━━━━━\n"
                         "Session finished. Scanner resting until tomorrow 09:15 AM! 🛌"
                     )
                     wrap_sent_date = current_date
                 except Exception as ex:
                     print(f"[Market Wrap Error] {ex}")
-
-            market_open = is_market_open_now()
-            scanner_status["is_market_open"] = market_open
-
-            if scanner:
-                print(f"[Worker] Checking market (Open: {market_open}) at {now_ist.strftime('%H:%M:%S IST')}...")
-                scan_res = scanner.scan_once()
-                if scan_res:
-                    scanner_status["last_spot"] = scan_res.get("spot", scanner_status["last_spot"])
-                    scanner_status["last_ker"] = scan_res.get("ker", scanner_status["last_ker"])
-                    scanner_status["trend_15m"] = scan_res.get("trend_15m", scanner_status["trend_15m"])
-                    scanner_status["orb_high"] = scan_res.get("orb_high", scanner_status["orb_high"])
-                    scanner_status["orb_low"] = scan_res.get("orb_low", scanner_status["orb_low"])
-                    if scan_res.get("trade"):
-                        scanner_status["last_signal"] = scan_res["trade"]
-
-                scanner_status["last_scan_ist"] = now_ist.strftime("%d-%b-%Y %I:%M:%S %p") + ("" if market_open else " (Market Closed)")
-                scanner_status["today_trades"] = scanner.today_trades_done
 
         except Exception as e:
             print(f"[Worker Scan Exception] {e}")
@@ -587,7 +695,7 @@ DASHBOARD_HTML = """
         </div>
     </div>
 
-    <!-- KPI SUMMARY GRID (FINANCIAL OVERVIEW & PROFIT DETAILS) -->
+    <!-- KPI SUMMARY GRID (FINANCIAL OVERVIEW & LIVE PAPER TRADING P&L) -->
     <div class="kpi-grid">
         <div class="kpi-card">
             <div class="kpi-label">💰 Initial Invested Capital</div>
@@ -595,28 +703,28 @@ DASHBOARD_HTML = """
             <div class="kpi-sub" id="liveQtySub">Target {{ current_qty }} Qty Strictly</div>
         </div>
 
-        <div class="kpi-card" style="border-color: rgba(16, 185, 129, 0.4); background: rgba(16, 185, 129, 0.05);">
-            <div class="kpi-label" style="color: var(--green);">🟢 Net Profit Earned (Live)</div>
-            <div class="kpi-value mono" style="color: var(--green);" id="liveNetProfit">₹0.00</div>
-            <div class="kpi-sub" style="color: var(--green); font-weight: 600;">0.00% (Starting Fresh Tomorrow)</div>
+        <div class="kpi-card" style="border-color: {{ 'rgba(16, 185, 129, 0.4)' if net_profit >= 0 else 'rgba(239, 68, 68, 0.4)' }}; background: {{ 'rgba(16, 185, 129, 0.05)' if net_profit >= 0 else 'rgba(239, 68, 68, 0.05)' }};">
+            <div class="kpi-label" style="color: {{ 'var(--green)' if net_profit >= 0 else 'var(--red)' }};">📈 Net Paper Profit (Live)</div>
+            <div class="kpi-value mono" style="color: {{ 'var(--green)' if net_profit >= 0 else 'var(--red)' }};" id="liveNetProfit">₹{{ net_profit_str }}</div>
+            <div class="kpi-sub" id="liveRoiSub" style="color: {{ 'var(--green)' if net_profit >= 0 else 'var(--red)' }}; font-weight: 600;">{{ roi_pct }}% ({{ total_executed }} Closed Trades)</div>
         </div>
 
         <div class="kpi-card">
-            <div class="kpi-label">🏦 Total Account Value</div>
-            <div class="kpi-value mono" style="color: #38bdf8;" id="liveAccountVal">₹{{ current_capital }}</div>
-            <div class="kpi-sub">Starting Active Balance</div>
+            <div class="kpi-label">🏦 Total Paper Balance</div>
+            <div class="kpi-value mono" style="color: #38bdf8;" id="liveAccountVal">₹{{ account_val_str }}</div>
+            <div class="kpi-sub">Virtual Paper OMS Active</div>
         </div>
 
         <div class="kpi-card">
-            <div class="kpi-label">🧾 Brokerage &amp; Taxes Paid</div>
-            <div class="kpi-value mono" style="color: var(--text-secondary);" id="liveBrokerageVal">₹0.00</div>
-            <div class="kpi-sub">0 trades executed so far</div>
+            <div class="kpi-label">🧾 Sim. Brokerage &amp; Taxes</div>
+            <div class="kpi-value mono" style="color: var(--text-secondary);" id="liveBrokerageVal">₹{{ total_costs_str }}</div>
+            <div class="kpi-sub" id="liveExecutedSub">{{ total_executed }} trades executed</div>
         </div>
 
         <div class="kpi-card">
-            <div class="kpi-label">🎯 Audited Benchmark Win Rate</div>
-            <div class="kpi-value mono" style="color: var(--green);">81.82%</div>
-            <div class="kpi-sub">Profit Factor: 3.89 (60-Day Proven)</div>
+            <div class="kpi-label">🎯 Strategy Win Rate</div>
+            <div class="kpi-value mono" style="color: var(--green);" id="liveWinRateVal">{{ live_win_rate_str }}</div>
+            <div class="kpi-sub">60-Day Backtest: 73.3% / 65.5%</div>
         </div>
 
         <div class="kpi-card">
@@ -632,12 +740,12 @@ DASHBOARD_HTML = """
         <div class="panel">
             <div class="panel-header">
                 <div class="panel-title">🛡️ Institutional Strategy Filters</div>
-                <span class="tag tag-green">V4 Ultra-Optimized</span>
+                <span class="tag tag-green">{{ current_mode.upper() }} ACTIVE</span>
             </div>
             <table class="rules-table mono">
                 <tr>
                     <td>Perry Kaufman KER Filter</td>
-                    <td><span class="tag tag-blue">KER &gt; 0.38 (Chop Blocker)</span></td>
+                    <td><span class="tag tag-blue">KER &gt; {{ '0.22' if current_mode == 'balanced' else '0.38' }} (Chop Blocker)</span></td>
                 </tr>
                 <tr>
                     <td>Toby Crabel 15m ORB</td>
@@ -645,15 +753,15 @@ DASHBOARD_HTML = """
                 </tr>
                 <tr>
                     <td>Alexander Elder 15m Anchor</td>
-                    <td><span class="tag tag-green">20 EMA &gt; 50 EMA Trend</span></td>
+                    <td><span class="tag tag-green">Fibonacci 13 EMA / 34 EMA</span></td>
                 </tr>
                 <tr>
-                    <td>Exhaustion Gap Shield</td>
-                    <td><span class="tag tag-blue">&lt; 0.65% Opening Gap Only</span></td>
+                    <td>Option Pricing Model</td>
+                    <td><span class="tag tag-blue">Black-Scholes (Tue Expiry)</span></td>
                 </tr>
                 <tr>
-                    <td>Weekend &amp; Expiry Shield</td>
-                    <td><span class="tag tag-purple">Thu &amp; Fri &gt; 13:30 Blocked</span></td>
+                    <td>Live Paper OMS</td>
+                    <td><span class="tag tag-purple">Auto Entry, Trail SL &amp; Exit</span></td>
                 </tr>
                 <tr>
                     <td>Smart Trailing Stop</td>
@@ -661,7 +769,7 @@ DASHBOARD_HTML = """
                 </tr>
                 <tr>
                     <td>Risk-Reward Payoff</td>
-                    <td><span class="tag tag-blue">1:2 Asymmetric Ratio</span></td>
+                    <td><span class="tag tag-blue">1:{{ current_rr }} Asymmetric Ratio</span></td>
                 </tr>
             </table>
 
@@ -679,7 +787,7 @@ DASHBOARD_HTML = """
                     </div>
                     <div style="background: #090d16; padding: 10px; border-radius: 6px; border: 1px solid #1e293b;">
                         <span style="font-size: 10px; color: var(--text-muted); display: block; font-weight: 600;">15M TREND</span>
-                        <strong class="mono" id="liveTrendVal" style="font-size: 13px; color: var(--green);">{{ trend_15m }}</strong>
+                        <strong class="mono" id="liveTrendVal" style="font-size: 13px; color: {{ 'var(--green)' if trend_15m == 'BULLISH' else 'var(--red)' }};">{{ trend_15m }}</strong>
                     </div>
                     <div style="background: #090d16; padding: 10px; border-radius: 6px; border: 1px solid #1e293b;">
                         <span style="font-size: 10px; color: var(--text-muted); display: block; font-weight: 600;">KAUFMAN KER</span>
@@ -691,9 +799,17 @@ DASHBOARD_HTML = """
                     </div>
                 </div>
 
+                {% if active_trade %}
+                <div class="signal-box" style="margin-bottom: 12px; border-color: #3b82f6; background: rgba(59, 130, 246, 0.08);" id="activeTradeBox">
+                    <p class="mono" style="font-size: 12px; color: #93c5fd;">
+                        📌 <strong>OPEN PAPER TRADE:</strong> NIFTY {{ active_trade.strike }} {{ active_trade.type }} | Qty: {{ active_trade.qty }} | Entry: ₹{{ active_trade.entry_premium }} | Live Est: ₹{{ active_trade.current_ltp }} | SL: ₹{{ active_trade.sl_price }} | Target: ₹{{ active_trade.target_price }} | Unr. P&amp;L: <strong>₹{{ active_trade.unrealized_pnl }}</strong>
+                    </p>
+                </div>
+                {% endif %}
+
                 <div class="signal-box">
                     <p class="signal-idle" id="signalStatusDesc">
-                        🟢 <strong>Scanner Active &amp; Ready:</strong> Background worker is scanning 5-minute candles. Setup aate hi Telegram bot <strong>@nifty_signals_algo_bot</strong> par alert send karega.
+                        🟢 <strong>Scanner Active &amp; Ready:</strong> Background worker is scanning 5-minute candles and tracking Paper OMS trades. Setup aate hi Telegram bot <strong>@nifty_signals_algo_bot</strong> par alert send karega.
                     </p>
                 </div>
             </div>
@@ -748,7 +864,7 @@ DASHBOARD_HTML = """
                         <label style="color: var(--text-secondary); display: block; margin-bottom: 4px; font-weight: 500;">
                             💰 Active Capital (₹):
                         </label>
-                        <input type="number" id="inputCapital" value="{{ current_capital }}" class="setting-input" step="500">
+                        <input type="number" id="inputCapital" value="{{ raw_capital }}" class="setting-input" step="500">
                     </div>
 
                     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
@@ -773,7 +889,7 @@ DASHBOARD_HTML = """
                             <label style="color: var(--text-secondary); display: block; margin-bottom: 4px; font-weight: 500;">
                                 🛑 Max Daily Loss (₹):
                             </label>
-                            <input type="number" id="inputLoss" value="{{ current_loss }}" class="setting-input" step="50">
+                            <input type="number" id="inputLoss" value="{{ raw_loss }}" class="setting-input" step="50">
                             <span style="font-size: 10px; color: var(--text-muted);">Kill-Switch Limit</span>
                         </div>
                         <div>
@@ -790,6 +906,60 @@ DASHBOARD_HTML = """
                     </button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- LIVE PAPER TRADING BOOK -->
+    <div class="panel" style="margin-bottom: 24px;">
+        <div class="panel-header">
+            <div class="panel-title">📝 Live Paper Trading Book (Virtual OMS)</div>
+            <span class="mono" style="font-size: 12px; color: var(--accent);">{{ total_executed }} Executed | Unr P&amp;L: ₹{{ unrealized_pnl_str }}</span>
+        </div>
+        <div class="table-responsive">
+            <table class="trades-table mono">
+                <thead>
+                    <tr>
+                        <th>Entry Time</th>
+                        <th>Strike</th>
+                        <th>Qty</th>
+                        <th>Entry</th>
+                        <th>Exit / Live</th>
+                        <th>Net P&amp;L</th>
+                        <th>Status / Reason</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% if active_trade %}
+                    <tr style="background: rgba(59, 130, 246, 0.08);">
+                        <td>{{ active_trade.entry_time }}</td>
+                        <td><span class="tag tag-blue">NIFTY {{ active_trade.strike }} {{ active_trade.type }}</span></td>
+                        <td>{{ active_trade.qty }}</td>
+                        <td>₹{{ active_trade.entry_premium }}</td>
+                        <td>₹{{ active_trade.current_ltp }} (Live)</td>
+                        <td style="color: {{ 'var(--green)' if active_trade.unrealized_pnl >= 0 else 'var(--red)' }};">₹{{ active_trade.unrealized_pnl }}</td>
+                        <td><span class="tag tag-blue">OPEN (SL ₹{{ active_trade.sl_price }} / TGT ₹{{ active_trade.target_price }})</span></td>
+                    </tr>
+                    {% endif %}
+                    {% for t in paper_trades %}
+                    <tr>
+                        <td>{{ t.entry_time }}</td>
+                        <td>NIFTY {{ t.strike }} {{ t.type }}</td>
+                        <td>{{ t.qty }}</td>
+                        <td>₹{{ t.entry_premium }}</td>
+                        <td>₹{{ t.exit_premium }}</td>
+                        <td style="color: {{ 'var(--green)' if t.net_pnl >= 0 else 'var(--red)' }};">₹{{ "%.2f"|format(t.net_pnl) }}</td>
+                        <td>{{ t.exit_reason }}</td>
+                    </tr>
+                    {% endfor %}
+                    {% if not active_trade and not paper_trades %}
+                    <tr>
+                        <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 18px;">
+                            Waiting for next confirmed signal to punch Paper Trade automatically...
+                        </td>
+                    </tr>
+                    {% endif %}
+                </tbody>
+            </table>
         </div>
     </div>
 
@@ -955,7 +1125,7 @@ DASHBOARD_HTML = """
         }
     }
 
-    // Auto-refresh stats every 8 seconds
+    // Auto-refresh stats every 8 seconds across all Gunicorn workers
     async function refreshStatus() {
         try {
             const res = await fetch('/health');
@@ -976,6 +1146,28 @@ DASHBOARD_HTML = """
             if (data.orb_high && data.orb_low) {
                 document.getElementById('liveOrbVal').innerText = `H: ${data.orb_high} | L: ${data.orb_low}`;
             }
+            if (data.last_scan_ist && document.getElementById('lastScanVal')) {
+                document.getElementById('lastScanVal').innerText = data.last_scan_ist;
+            }
+            if (data.net_profit !== undefined && document.getElementById('liveNetProfit')) {
+                const pnlColor = data.net_profit >= 0 ? 'var(--green)' : 'var(--red)';
+                document.getElementById('liveNetProfit').innerText = `₹${Number(data.net_profit).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+                document.getElementById('liveNetProfit').style.color = pnlColor;
+            }
+            if (data.account_val !== undefined && document.getElementById('liveAccountVal')) {
+                document.getElementById('liveAccountVal').innerText = `₹${Number(data.account_val).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            }
+            if (data.total_costs !== undefined && document.getElementById('liveBrokerageVal')) {
+                document.getElementById('liveBrokerageVal').innerText = `₹${Number(data.total_costs).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            }
+            if (data.is_market_open !== undefined) {
+                const badge = document.getElementById('marketBadge');
+                const mText = document.getElementById('marketText');
+                if (badge && mText) {
+                    badge.className = `badge-live ${data.is_market_open ? 'badge-open' : 'badge-closed'}`;
+                    mText.innerText = data.is_market_open ? '🟢 MARKET OPEN' : '🔴 MARKET CLOSED';
+                }
+            }
         } catch(e) {}
     }
     setInterval(refreshStatus, 8000);
@@ -988,41 +1180,66 @@ DASHBOARD_HTML = """
 @app.route("/")
 def index():
     now_ist = datetime.now(IST).strftime("%d-%b-%Y %I:%M:%S %p")
+    snap = get_live_dashboard_snapshot()
+    cfg = snap["cfg"]
+    st = snap["state"]
     return render_template_string(
         DASHBOARD_HTML,
-        status=scanner_status["status"],
+        status=st["status"],
         current_ist=now_ist,
-        last_scan_ist=scanner_status["last_scan_ist"] or "Waiting for first scan...",
-        today_trades=scanner_status["today_trades"],
-        is_market_open=scanner_status["is_market_open"],
-        last_spot=scanner_status["last_spot"],
-        last_ker=scanner_status["last_ker"],
-        trend_15m=scanner_status["trend_15m"],
-        orb_high=scanner_status["orb_high"],
-        orb_low=scanner_status["orb_low"],
-        current_capital=f"{current_user_config['initial_capital']:,.2f}",
-        current_qty=current_user_config['lot_size'],
-        current_trades=current_user_config['max_trades_per_day'],
-        current_loss=f"{current_user_config['max_daily_loss']:,.2f}",
-        current_rr=current_user_config['risk_reward_ratio'],
-        current_mode=current_user_config.get('trading_mode', 'balanced')
+        last_scan_ist=st.get("last_scan_ist") or "Waiting for first scan...",
+        today_trades=st["today_trades"],
+        is_market_open=st["is_market_open"],
+        last_spot=st["last_spot"],
+        last_ker=st["last_ker"],
+        trend_15m=st["trend_15m"],
+        orb_high=st["orb_high"],
+        orb_low=st["orb_low"],
+        current_capital=f"{cfg['initial_capital']:,.2f}",
+        raw_capital=cfg['initial_capital'],
+        current_qty=cfg['lot_size'],
+        current_trades=cfg['max_trades_per_day'],
+        current_loss=f"{cfg['max_daily_loss']:,.2f}",
+        raw_loss=cfg['max_daily_loss'],
+        current_rr=cfg['risk_reward_ratio'],
+        current_mode=cfg.get('trading_mode', 'balanced'),
+        active_trade=snap["active_trade"],
+        paper_trades=snap["paper_trades"],
+        net_profit=snap["net_profit"],
+        net_profit_str=f"{snap['net_profit']:,.2f}",
+        unrealized_pnl_str=f"{snap['unrealized_pnl']:,.2f}",
+        account_val_str=f"{snap['account_val']:,.2f}",
+        total_costs_str=f"{snap['total_costs']:,.2f}",
+        total_executed=snap["total_executed"],
+        roi_pct=snap["roi_pct"],
+        live_win_rate_str=f"{snap['win_rate_live']}%" if snap["win_rate_live"] is not None else "--%"
     )
 
 @app.route("/health")
 def health():
+    snap = get_live_dashboard_snapshot()
+    cfg = snap["cfg"]
+    st = snap["state"]
     return jsonify({
         "status": "healthy",
         "service": "nifty_options_algo",
         "timestamp_ist": datetime.now(IST).isoformat(),
-        "today_trades": scanner_status["today_trades"],
-        "max_trades": current_user_config["max_trades_per_day"],
-        "trading_mode": current_user_config.get("trading_mode", "balanced"),
-        "spot": scanner_status["last_spot"],
-        "ker": scanner_status["last_ker"],
-        "trend_15m": scanner_status["trend_15m"],
-        "orb_high": scanner_status["orb_high"],
-        "orb_low": scanner_status["orb_low"],
-        "is_market_open": scanner_status["is_market_open"]
+        "today_trades": st["today_trades"],
+        "max_trades": cfg["max_trades_per_day"],
+        "trading_mode": cfg.get("trading_mode", "balanced"),
+        "spot": st["last_spot"],
+        "ker": st["last_ker"],
+        "trend_15m": st["trend_15m"],
+        "orb_high": st["orb_high"],
+        "orb_low": st["orb_low"],
+        "last_scan_ist": st.get("last_scan_ist"),
+        "is_market_open": st["is_market_open"],
+        "net_profit": snap["net_profit"],
+        "account_val": snap["account_val"],
+        "total_costs": snap["total_costs"],
+        "total_executed": snap["total_executed"],
+        "roi_pct": snap["roi_pct"],
+        "has_active_trade": snap["active_trade"] is not None
     }), 200
 
 @app.route("/api/settings", methods=["GET", "POST"])
@@ -1030,6 +1247,7 @@ def api_settings():
     global current_user_config, scanner
     if request.method == "POST":
         try:
+            current_user_config = load_runtime_config()
             data = request.get_json() or {}
             cap = float(data.get("initial_capital", current_user_config["initial_capital"]))
             qty = int(data.get("lot_size", current_user_config["lot_size"]))
@@ -1050,15 +1268,7 @@ def api_settings():
             current_user_config["risk_reward_ratio"] = rr
             current_user_config["trading_mode"] = mode
             save_runtime_config(current_user_config)
-
-            if scanner:
-                scanner.config.INITIAL_CAPITAL = cap
-                scanner.config.LOT_SIZE = qty
-                scanner.config.MAX_TRADES_PER_DAY = trades
-                scanner.config.MAX_DAILY_LOSS = loss
-                scanner.config.RISK_REWARD_RATIO = rr
-                scanner.config.TRADING_MODE = mode
-                scanner.strategy.config.TRADING_MODE = mode
+            sync_scanner_config(scanner, current_user_config)
 
             return jsonify({
                 "success": True,
@@ -1068,7 +1278,7 @@ def api_settings():
         except Exception as e:
             return jsonify({"success": False, "error": str(e)}), 500
     else:
-        return jsonify(current_user_config), 200
+        return jsonify(load_runtime_config()), 200
 
 @app.route("/api/scan")
 def api_scan():
@@ -1076,8 +1286,9 @@ def api_scan():
     try:
         if not scanner:
             scanner = LiveSignalScanner()
+        sync_scanner_config(scanner, load_runtime_config())
         res = scanner.scan_once()
-        msg = f"Scan complete. Spot: {scanner.last_scanned_candle or 'N/A'}"
+        msg = f"Scan complete. Spot: {res.get('spot', 'N/A') if res else 'N/A'}"
         return jsonify({"success": True, "message": msg, "signal": res}), 200
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
@@ -1101,10 +1312,9 @@ def test_alert():
 
 @app.route("/api/journal")
 def api_journal():
-    data_dir = os.path.join(os.path.dirname(__file__), "data")
-    journal_path = os.path.join(data_dir, "live_trade_journal.csv")
-    history_path = os.path.join(data_dir, "live_scan_history.csv")
-    
+    snap = get_live_dashboard_snapshot()
+    journal_path = os.path.join(DATA_DIR, "live_trade_journal.csv")
+
     trades = []
     if os.path.exists(journal_path):
         try:
@@ -1114,9 +1324,9 @@ def api_journal():
             pass
 
     recent_scans = []
-    if os.path.exists(history_path):
+    if os.path.exists(SCAN_HISTORY_FILE):
         try:
-            df_h = pd.read_csv(history_path)
+            df_h = pd.read_csv(SCAN_HISTORY_FILE)
             recent_scans = df_h.tail(20).to_dict(orient="records")
         except Exception:
             pass
@@ -1125,6 +1335,11 @@ def api_journal():
         "success": True,
         "total_trades_logged": len(trades),
         "trades": trades,
+        "paper_trades": snap["paper_trades"],
+        "active_trade": snap["active_trade"],
+        "net_profit": snap["net_profit"],
+        "account_val": snap["account_val"],
+        "total_costs": snap["total_costs"],
         "recent_scans": recent_scans
     }), 200
 

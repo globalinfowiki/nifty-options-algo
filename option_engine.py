@@ -7,9 +7,13 @@ Accounts for:
 3. Intraday Theta Decay (decay accelerates towards 3:30 PM)
 4. Vega / India VIX sensitivity
 """
+from datetime import datetime, timedelta
+import pytz
 import numpy as np
 from scipy.stats import norm
 import math
+
+IST = pytz.timezone("Asia/Kolkata")
 
 class OptionPricingEngine:
     def __init__(self, risk_free_rate=0.07):
@@ -19,6 +23,37 @@ class OptionPricingEngine:
     def get_atm_strike(spot_price, step=50):
         """Rounds spot to nearest strike (50 for Nifty, 100 for Bank Nifty)"""
         return round(spot_price / step) * step
+
+    @staticmethod
+    def get_time_to_weekly_expiry(now_ist=None):
+        """
+        Calculates fractional years until next NSE Nifty Tuesday 15:30 IST weekly expiry.
+        NSE shifted Nifty weekly expiry to Tuesday effective Sep 2025.
+        """
+        if now_ist is None:
+            now_ist = datetime.now(IST)
+        elif now_ist.tzinfo is None:
+            now_ist = IST.localize(now_ist)
+        else:
+            now_ist = now_ist.astimezone(IST)
+
+        # Tuesday is weekday() == 1
+        days_ahead = (1 - now_ist.weekday()) % 7
+        expiry_dt = (now_ist + timedelta(days=days_ahead)).replace(hour=15, minute=30, second=0, microsecond=0)
+        if expiry_dt <= now_ist:
+            expiry_dt += timedelta(days=7)
+
+        seconds_left = max(1800.0, (expiry_dt - now_ist).total_seconds())  # Floor at 30 mins
+        return seconds_left / (365.0 * 24.0 * 3600.0)
+
+    def estimate_live_option_price(self, spot, strike, option_type="CE", now_ist=None, iv=0.14):
+        """
+        Returns (estimated_premium, delta) using Black-Scholes calibrated to Tuesday expiry.
+        """
+        tte = self.get_time_to_weekly_expiry(now_ist)
+        price = self.black_scholes_price(spot, strike, tte, iv, option_type=option_type)
+        greeks = self.calculate_greeks(spot, strike, tte, iv, option_type=option_type)
+        return round(float(max(2.0, price)), 2), round(float(abs(greeks["delta"])), 3)
 
     def black_scholes_price(self, spot, strike, time_to_expiry_years, iv, option_type="CE"):
         """

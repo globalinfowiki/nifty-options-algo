@@ -1,19 +1,34 @@
 """
-Live Market Scanner & Signal Dispatcher (Ultra-Optimized 75% Win-Rate Engine)
+Live Market Scanner & Virtual Paper Trading Engine:
 Scans live 5-minute candles using:
 1. Toby Crabel's 15-Minute Opening Range Breakout (ORB: 09:15 - 09:30 AM)
-2. Perry Kaufman's Efficiency Ratio (KER > 0.38)
-3. Alexander Elder's 15m Higher Trend Alignment
-4. Exhaustion Gap Filter (< 0.65% gap)
-5. Friday Weekend Theta Protection
+2. Perry Kaufman's Efficiency Ratio (KER)
+3. Alexander Elder's 15m Higher Trend Alignment (Fibonacci 13/34 EMA)
+4. Live Paper Trading OMS (Tracks Entry, Trailing SL, Target, Theta Time-Stop & Real Net P&L)
+5. Multi-Worker Safe State Persistence (data/scanner_state.json)
 """
-import time
-from datetime import datetime
+import os
+import json
+from datetime import datetime, time as dtime
+import pytz
+import pandas as pd
+
 from config import TradingConfig
 from data_loader import MarketDataLoader
 from strategy import MomentumOptionStrategy
 from option_engine import OptionPricingEngine
 from telegram_notifier import AlertNotifier
+
+IST = pytz.timezone("Asia/Kolkata")
+
+
+def _atomic_write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    tmp_path = f"{path}.tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, indent=2)
+    os.replace(tmp_path, path)
+
 
 class LiveSignalScanner:
     def __init__(self, telegram_token=None, telegram_chat_id=None):
@@ -23,70 +38,293 @@ class LiveSignalScanner:
 
         self.loader = MarketDataLoader(instrument=self.config.INSTRUMENT, timeframe=self.config.TIMEFRAME)
         self.strategy = MomentumOptionStrategy(self.config)
-        self.pricing = OptionPricingEngine()
+        self.pricing = OptionPricingEngine(risk_free_rate=self.config.ANNUAL_RISK_FREE_RATE)
         self.notifier = AlertNotifier(bot_token=token, chat_id=chat_id)
-        
-        self.today_trades_done = 0
-        self.last_scanned_candle = None
 
-    def scan_once(self):
-        """Scans latest candles with Exhaustion Gap & Weekend Theta protection"""
-        if self.today_trades_done >= self.config.MAX_TRADES_PER_DAY:
-            print("[Scanner] Daily trade limit (1 trade) completed. Scanner resting today.")
+        self.data_dir = os.path.join(os.path.dirname(__file__), "data")
+        os.makedirs(self.data_dir, exist_ok=True)
+        self.active_trade_path = os.path.join(self.data_dir, "active_paper_trade.json")
+        self.paper_history_path = os.path.join(self.data_dir, "paper_trades_history.csv")
+        self.state_path = os.path.join(self.data_dir, "scanner_state.json")
+
+        self.last_scanned_candle = None
+        self.active_trade = self._load_active_trade()
+        self.today_trades_done = self._count_today_trades()
+
+    def _load_active_trade(self):
+        if os.path.exists(self.active_trade_path):
+            try:
+                with open(self.active_trade_path, "r", encoding="utf-8") as f:
+                    trade = json.load(f)
+                if trade and trade.get("status") == "OPEN":
+                    return trade
+            except Exception:
+                pass
+        return None
+
+    def _save_active_trade(self, trade):
+        if trade is None:
+            if os.path.exists(self.active_trade_path):
+                try:
+                    os.remove(self.active_trade_path)
+                except Exception:
+                    pass
+        else:
+            _atomic_write_json(self.active_trade_path, trade)
+
+    def _count_today_trades(self):
+        today_str = datetime.now(IST).strftime("%Y-%m-%d")
+        count = 0
+        if os.path.exists(self.paper_history_path):
+            try:
+                df_p = pd.read_csv(self.paper_history_path)
+                if not df_p.empty and "entry_time" in df_p.columns:
+                    count += int(df_p["entry_time"].astype(str).str.startswith(today_str).sum())
+            except Exception:
+                pass
+        if self.active_trade and str(self.active_trade.get("entry_time", "")).startswith(today_str):
+            count += 1
+        return count
+
+    def _get_today_realized_pnl(self):
+        today_str = datetime.now(IST).strftime("%Y-%m-%d")
+        if os.path.exists(self.paper_history_path):
+            try:
+                df_p = pd.read_csv(self.paper_history_path)
+                if not df_p.empty and "entry_time" in df_p.columns:
+                    sub = df_p[df_p["entry_time"].astype(str).str.startswith(today_str)]
+                    return float(sub["net_pnl"].sum())
+            except Exception:
+                pass
+        return 0.0
+
+    def _record_closed_trade(self, trade):
+        is_new = not os.path.exists(self.paper_history_path)
+        cols = [
+            "entry_time", "exit_time", "type", "strike", "qty",
+            "entry_spot", "exit_spot", "entry_premium", "exit_premium",
+            "gross_pnl", "costs", "net_pnl", "exit_reason"
+        ]
+        row_vals = [
+            trade["entry_time"], trade["exit_time"], trade["type"], trade["strike"], trade["qty"],
+            round(trade["entry_spot"], 2), round(trade["exit_spot"], 2),
+            round(trade["entry_premium"], 2), round(trade["exit_premium"], 2),
+            round(trade["gross_pnl"], 2), round(trade["costs"], 2),
+            round(trade["net_pnl"], 2), trade["exit_reason"]
+        ]
+        with open(self.paper_history_path, "a", encoding="utf-8") as f:
+            if is_new:
+                f.write(",".join(cols) + "\n")
+            f.write(",".join(str(v) for v in row_vals) + "\n")
+
+    def _evaluate_active_trade(self, eval_candle, candle_time):
+        """Evaluates open paper trade against newly closed 5m candle using exact Backtester rules."""
+        trade = self.active_trade
+        if not trade or trade.get("status") != "OPEN":
             return None
 
-        # Fetch latest intraday data
+        # Only evaluate candles strictly after the entry candle
+        if str(candle_time) <= str(trade["entry_time"]):
+            return None
+
+        trade["bars_held"] = int(trade.get("bars_held", 0)) + 1
+        minutes_held = trade["bars_held"] * 5
+
+        current_spot = float(eval_candle["Close"])
+        spot_high = float(eval_candle["High"])
+        spot_low = float(eval_candle["Low"])
+        bar_tod = candle_time.time() if hasattr(candle_time, "time") else datetime.now(IST).time()
+
+        exit_triggered = False
+        exit_price = 0.0
+        exit_reason = ""
+        delta = float(trade.get("delta", 0.52))
+        entry_spot = float(trade["entry_spot"])
+        entry_prem = float(trade["entry_premium"])
+        risk_spot_pts = float(trade["initial_risk_pts"])
+
+        if trade["type"] == "CE":
+            trail_trigger = entry_spot + (risk_spot_pts * 1.4)
+            if spot_high >= trail_trigger and not trade.get("trailed_to_be", False):
+                trade["sl_spot"] = round(entry_spot + (risk_spot_pts * 0.5), 2)
+                trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
+                trade["trailed_to_be"] = True
+
+            if spot_low <= trade["sl_spot"]:
+                exit_triggered = True
+                if trade.get("trailed_to_be"):
+                    gain_pts = (trade["sl_spot"] - entry_spot) * delta
+                    exit_price = entry_prem + gain_pts
+                    exit_reason = "Trailed Stop (Profit Locked +0.5R)"
+                else:
+                    loss_pts = (entry_spot - trade["sl_spot"]) * delta
+                    exit_price = max(0.5, entry_prem - loss_pts)
+                    exit_reason = "Stop-Loss Hit"
+            elif spot_high >= trade["target_spot"]:
+                exit_triggered = True
+                gain_pts = (trade["target_spot"] - entry_spot) * delta
+                exit_price = entry_prem + gain_pts
+                exit_reason = f"Target Hit (1:{self.config.RISK_REWARD_RATIO:g} R:R)"
+        else:
+            trail_trigger = entry_spot - (risk_spot_pts * 1.4)
+            if spot_low <= trail_trigger and not trade.get("trailed_to_be", False):
+                trade["sl_spot"] = round(entry_spot - (risk_spot_pts * 0.5), 2)
+                trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
+                trade["trailed_to_be"] = True
+
+            if spot_high >= trade["sl_spot"]:
+                exit_triggered = True
+                if trade.get("trailed_to_be"):
+                    gain_pts = (entry_spot - trade["sl_spot"]) * delta
+                    exit_price = entry_prem + gain_pts
+                    exit_reason = "Trailed Stop (Profit Locked +0.5R)"
+                else:
+                    loss_pts = (trade["sl_spot"] - entry_spot) * delta
+                    exit_price = max(0.5, entry_prem - loss_pts)
+                    exit_reason = "Stop-Loss Hit"
+            elif spot_low <= trade["target_spot"]:
+                exit_triggered = True
+                gain_pts = (entry_spot - trade["target_spot"]) * delta
+                exit_price = entry_prem + gain_pts
+                exit_reason = f"Target Hit (1:{self.config.RISK_REWARD_RATIO:g} R:R)"
+
+        if not exit_triggered:
+            # Square off at 15:10 IST or if bar date already passed entry date (e.g., server restarted next day)
+            entry_date_str = str(trade["entry_time"])[:10]
+            candle_date_str = str(candle_time)[:10]
+            if candle_date_str > entry_date_str or bar_tod >= dtime(15, 10):
+                exit_triggered = True
+                exit_price = self.pricing.simulate_option_trade_price(
+                    entry_spot, current_spot, entry_prem,
+                    option_type=trade["type"], delta=delta, minutes_in_trade=minutes_held
+                )
+                exit_reason = "Intraday Square-off (15:10)"
+            elif minutes_held >= self.config.MAX_TRADE_DURATION_MINS:
+                exit_triggered = True
+                exit_price = self.pricing.simulate_option_trade_price(
+                    entry_spot, current_spot, entry_prem,
+                    option_type=trade["type"], delta=delta, minutes_in_trade=minutes_held
+                )
+                exit_reason = "Time-Stop Exit (Theta Protection)"
+
+        # Update live mark-to-market preview while open
+        live_est = self.pricing.simulate_option_trade_price(
+            entry_spot, current_spot, entry_prem,
+            option_type=trade["type"], delta=delta, minutes_in_trade=minutes_held
+        )
+        trade["current_ltp"] = round(float(live_est), 2)
+        trade["unrealized_pnl"] = round((live_est - entry_prem) * trade["qty"], 2)
+
+        if not exit_triggered:
+            self._save_active_trade(trade)
+            return None
+
+        # Finalize closed trade
+        net_exit_prem = round(max(0.1, float(exit_price) - self.config.SLIPPAGE_POINTS), 2)
+        lots = max(1, int(round(trade["qty"] / 25)))
+        costs = round((self.config.BROKERAGE_PER_ORDER * 2) + (self.config.STT_AND_TAXES_PER_LOT * lots), 2)
+        gross_pnl = round((net_exit_prem - entry_prem) * trade["qty"], 2)
+        net_pnl = round(gross_pnl - costs, 2)
+
+        trade["status"] = "CLOSED"
+        trade["exit_time"] = str(candle_time)
+        trade["exit_spot"] = round(current_spot, 2)
+        trade["exit_premium"] = net_exit_prem
+        trade["gross_pnl"] = gross_pnl
+        trade["costs"] = costs
+        trade["net_pnl"] = net_pnl
+        trade["exit_reason"] = exit_reason
+
+        self._record_closed_trade(trade)
+        self._save_active_trade(None)
+        self.active_trade = None
+
+        self.notifier.notify_exit_signal(
+            symbol=self.config.INSTRUMENT,
+            option_type=trade["type"],
+            strike=trade["strike"],
+            exit_price=net_exit_prem,
+            pnl=net_pnl,
+            exit_reason=exit_reason
+        )
+        return trade
+
+    def _publish_state(self, scan_res):
+        now_ist = datetime.now(IST)
+        market_open = (now_ist.weekday() <= 4) and (
+            now_ist.replace(hour=9, minute=15, second=0, microsecond=0)
+            <= now_ist <=
+            now_ist.replace(hour=15, minute=30, second=0, microsecond=0)
+        )
+        state = {
+            "status": "Active & Scanning",
+            "last_scan_ist": now_ist.strftime("%d-%b-%Y %I:%M:%S %p") + ("" if market_open else " (Market Closed)"),
+            "last_spot": scan_res["spot"],
+            "last_ker": scan_res["ker"],
+            "trend_15m": scan_res["trend_15m"],
+            "orb_high": scan_res["orb_high"],
+            "orb_low": scan_res["orb_low"],
+            "today_trades": self.today_trades_done,
+            "is_market_open": market_open,
+            "updated_at_ist": now_ist.isoformat()
+        }
+        _atomic_write_json(self.state_path, state)
+
+    def scan_once(self):
+        """Scans latest closed 5m candle, manages open paper position, and fires validated entries."""
+        self.today_trades_done = self._count_today_trades()
+
         df = self.loader.fetch_data(period="5d", interval="5m")
         if df.empty:
             print("[Scanner] No market data received.")
             return None
 
         df_signals = self.strategy.generate_signals(df)
-        
-        # Professional Closed-Candle Rule: Ensure candle is fully closed to avoid mid-bar false wicks
-        import pytz
-        import pandas as pd
-        now_ist = datetime.now(pytz.timezone('Asia/Kolkata'))
+
+        now_ist = datetime.now(IST)
         latest_candle = df_signals.iloc[-1]
         candle_end_time = latest_candle.name + pd.Timedelta(minutes=5)
-        
-        # If latest candle is still forming, evaluate the confirmed closed candle
+
+        # Evaluate only confirmed closed 5-min candles to prevent mid-bar false wicks
         if now_ist < candle_end_time and len(df_signals) > 1:
             eval_candle = df_signals.iloc[-2]
         else:
             eval_candle = latest_candle
 
         candle_time = eval_candle.name
+        spot_price = float(eval_candle["Close"])
+        ker = float(eval_candle.get("KER", 0.0))
+        atr = float(eval_candle.get("ATR", 25.0)) if not pd.isna(eval_candle.get("ATR")) else 25.0
+        trend_15m = "BULLISH" if eval_candle.get("Trend_15M", 1) == 1 else "BEARISH"
+        orb_high = round(float(eval_candle.get("ORB_High", 0.0)), 2)
+        orb_low = round(float(eval_candle.get("ORB_Low", 0.0)), 2)
+        signal = int(eval_candle.get("Signal", 0))
+
+        base_res = {
+            "candle_time": str(candle_time),
+            "spot": round(spot_price, 2),
+            "ker": round(ker, 2),
+            "trend_15m": trend_15m,
+            "orb_high": orb_high,
+            "orb_low": orb_low,
+            "signal": signal,
+            "trade": None
+        }
 
         if self.last_scanned_candle == candle_time:
-            return {
-                "candle_time": str(candle_time),
-                "spot": round(float(eval_candle['Close']), 2),
-                "ker": round(float(eval_candle.get('KER', 0.0)), 2),
-                "trend_15m": "BULLISH" if eval_candle.get('Trend_15M', 1) == 1 else "BEARISH",
-                "orb_high": round(float(eval_candle.get('ORB_High', 0.0)), 2),
-                "orb_low": round(float(eval_candle.get('ORB_Low', 0.0)), 2),
-                "signal": int(eval_candle.get('Signal', 0)),
-                "trade": None
-            }
+            self._publish_state(base_res)
+            return base_res
 
         self.last_scanned_candle = candle_time
-        signal = eval_candle.get('Signal', 0)
-        atr = eval_candle.get('ATR', 25.0)
-        ker = eval_candle.get('KER', 0.0)
-        spot_price = eval_candle['Close']
-        trend_15m = "BULLISH" if eval_candle.get('Trend_15M', 1) == 1 else "BEARISH"
-        orb_high = round(float(eval_candle.get('ORB_High', 0.0)), 2)
-        orb_low = round(float(eval_candle.get('ORB_Low', 0.0)), 2)
+        print(f"[Scanner {now_ist.strftime('%H:%M:%S')}] Candle: {candle_time} | Spot: {spot_price:.2f} | 15m: {trend_15m} | KER: {ker:.2f} | Signal: {signal}")
 
-        print(f"[Scanner {datetime.now().strftime('%H:%M:%S')}] Candle: {candle_time} | Spot: {spot_price:.2f} | 15m: {trend_15m} | KER: {ker:.2f} | Signal: {signal}")
+        # 1. Monitor open paper position first (even if max daily trades already reached)
+        if self.active_trade is not None:
+            self._evaluate_active_trade(eval_candle, candle_time)
 
-        # Persistent Logging: Record every scan into daily audit CSV
+        # 2. Record scan into daily audit CSV
         try:
-            import os
-            data_dir = os.path.join(os.path.dirname(__file__), "data")
-            os.makedirs(data_dir, exist_ok=True)
-            log_path = os.path.join(data_dir, "live_scan_history.csv")
+            log_path = os.path.join(self.data_dir, "live_scan_history.csv")
             is_new = not os.path.exists(log_path)
             with open(log_path, "a", encoding="utf-8") as f:
                 if is_new:
@@ -95,20 +333,49 @@ class LiveSignalScanner:
         except Exception as e_log:
             print(f"[Log Error] {e_log}")
 
+        # 3. Check for new entry (only on today's closed candle, inside limits, and when no trade is open)
+        today_str = now_ist.strftime("%Y-%m-%d")
+        is_today_candle = str(candle_time).startswith(today_str)
+        daily_pnl = self._get_today_realized_pnl()
+        kill_switch_hit = daily_pnl <= -abs(self.config.MAX_DAILY_LOSS)
+
         trade_info = None
-        if signal in [1, -1] and atr > 0:
+        if (
+            is_today_candle
+            and self.active_trade is None
+            and self.today_trades_done < self.config.MAX_TRADES_PER_DAY
+            and not kill_switch_hit
+            and signal in [1, -1]
+            and atr > 0
+        ):
             option_type = "CE" if signal == 1 else "PE"
             strike = self.pricing.get_atm_strike(spot_price, step=50)
-            
-            est_premium = max(45.0, atr * 3.8)
-            sl_pts = round(atr * 1.0 * self.config.ATM_DELTA, 1)
+
+            # Accurate Black-Scholes estimate calibrated to NSE Tuesday Weekly Expiry
+            bs_price, delta = self.pricing.estimate_live_option_price(
+                spot=spot_price,
+                strike=strike,
+                option_type=option_type,
+                now_ist=now_ist,
+                iv=self.config.DEFAULT_IV
+            )
+            entry_price = round(bs_price + self.config.SLIPPAGE_POINTS, 2)
+
+            # Risk & Reward calibrated to Spot ATR + Option Delta
+            risk_spot_pts = max(12.0, min(40.0, atr * 1.25))
+            raw_sl_pts = round(risk_spot_pts * delta, 1)
+            sl_pts = round(min(raw_sl_pts, max(6.0, entry_price * 0.45)), 1)
+            risk_spot_pts = round(sl_pts / max(0.25, delta), 2)
             target_pts = round(sl_pts * self.config.RISK_REWARD_RATIO, 1)
+            reward_spot_pts = round(risk_spot_pts * self.config.RISK_REWARD_RATIO, 2)
 
-            entry_price = round(est_premium, 1)
-            sl_price = round(max(5.0, entry_price - sl_pts), 1)
+            sl_price = round(max(2.0, entry_price - sl_pts), 1)
             target_price = round(entry_price + target_pts, 1)
+            sl_spot = round(spot_price - risk_spot_pts, 2) if option_type == "CE" else round(spot_price + risk_spot_pts, 2)
+            target_spot = round(spot_price + reward_spot_pts, 2) if option_type == "CE" else round(spot_price - reward_spot_pts, 2)
 
-            reason = f"Kaufman ORB + 15m {trend_15m} + Gap Filter Pass"
+            mode_label = getattr(self.config, "TRADING_MODE", "balanced").upper()
+            reason = f"{mode_label} ORB + 15m {trend_15m} (KER {ker:.2f})"
 
             self.notifier.notify_entry_signal(
                 symbol=self.config.INSTRUMENT,
@@ -123,9 +390,32 @@ class LiveSignalScanner:
                 target_pts=target_pts
             )
 
-            # Persistent Logging: Record trade into live trade journal CSV
+            # Open Virtual Paper Trade in persistent OMS
+            self.active_trade = {
+                "status": "OPEN",
+                "entry_time": str(candle_time),
+                "type": option_type,
+                "strike": strike,
+                "qty": int(self.config.LOT_SIZE),
+                "delta": delta,
+                "entry_spot": round(spot_price, 2),
+                "entry_premium": entry_price,
+                "sl_spot": sl_spot,
+                "target_spot": target_spot,
+                "sl_price": sl_price,
+                "target_price": target_price,
+                "initial_risk_pts": risk_spot_pts,
+                "trailed_to_be": False,
+                "bars_held": 0,
+                "current_ltp": entry_price,
+                "unrealized_pnl": 0.0,
+                "reason": reason
+            }
+            self._save_active_trade(self.active_trade)
+
+            # Record entry signal in live trade journal CSV
             try:
-                journal_path = os.path.join(data_dir, "live_trade_journal.csv")
+                journal_path = os.path.join(self.data_dir, "live_trade_journal.csv")
                 is_new_j = not os.path.exists(journal_path)
                 with open(journal_path, "a", encoding="utf-8") as f_j:
                     if is_new_j:
@@ -134,7 +424,7 @@ class LiveSignalScanner:
             except Exception as e_j:
                 print(f"[Journal Error] {e_j}")
 
-            self.today_trades_done += 1
+            self.today_trades_done = self._count_today_trades()
             trade_info = {
                 "strike": strike,
                 "type": option_type,
@@ -143,20 +433,14 @@ class LiveSignalScanner:
                 "target": target_price
             }
 
-        return {
-            "candle_time": str(candle_time),
-            "spot": round(float(spot_price), 2),
-            "ker": round(float(ker), 2),
-            "trend_15m": trend_15m,
-            "orb_high": orb_high,
-            "orb_low": orb_low,
-            "signal": int(signal),
-            "trade": trade_info
-        }
+        base_res["trade"] = trade_info
+        self._publish_state(base_res)
+        return base_res
+
 
 if __name__ == "__main__":
     print("=" * 70)
-    print("   NIFTY 50 LIVE SCANNER (ULTRA-OPTIMIZED 75% WIN-RATE ENGINE)   ")
+    print("   NIFTY 50 LIVE SCANNER + PAPER OMS   ")
     print("=" * 70)
     scanner = LiveSignalScanner()
     scanner.scan_once()
