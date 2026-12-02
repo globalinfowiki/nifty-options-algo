@@ -143,7 +143,6 @@ def get_live_dashboard_snapshot():
         "active_trade": active_trade,
         "paper_trades": paper_trades,
         "activity_feed": activity_feed,
-        "cloud_db_active": persistence.is_cloud_db_active(),
         "realized_pnl": round(realized_pnl, 2),
         "unrealized_pnl": round(unrealized_pnl, 2),
         "net_profit": net_profit,
@@ -824,16 +823,18 @@ DASHBOARD_HTML = """
                 </span>
             </div>
 
-            <!-- DATA PERSISTENCE STATUS & BACKUP -->
-            <div style="background: #090d16; border-radius: 8px; padding: 12px; border: 1px solid {{ 'rgba(16, 185, 129, 0.4)' if cloud_db_active else 'rgba(245, 158, 11, 0.4)' }}; font-size: 12px; margin-bottom: 20px;">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                    <strong style="color: {{ 'var(--green)' if cloud_db_active else '#f59e0b' }};">
-                        {{ '🗄️ Permanent Cloud DB Active' if cloud_db_active else '⚠️ Ephemeral Disk Mode' }}
-                    </strong>
-                    <a href="/api/backup" style="color: #38bdf8; text-decoration: none; font-weight: 600;">⬇️ Download Backup</a>
+            <!-- FILE-BASED STORAGE & 1-CLICK BACKUP/RESTORE -->
+            <div style="background: #090d16; border-radius: 8px; padding: 12px; border: 1px solid rgba(16, 185, 129, 0.35); font-size: 12px; margin-bottom: 20px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                    <strong style="color: var(--green);">💾 File Storage Active (No Database)</strong>
                 </div>
-                <span style="color: var(--text-muted); font-size: 11px; display: block; line-height: 1.4;">
-                    {{ 'PostgreSQL connected: git commits aur server restarts par data 100% safe rahega.' if cloud_db_active else 'Render Env me free PostgreSQL DATABASE_URL add karein taaki git commit par data kabhi na jaaye.' }}
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                    <a href="/api/backup" style="color: #38bdf8; text-decoration: none; font-weight: 600;">⬇️ Download Backup</a>
+                    <label for="restoreFileInput" style="color: #c4b5fd; cursor: pointer; font-weight: 600;">⬆️ Restore Backup</label>
+                    <input type="file" id="restoreFileInput" accept=".json" style="display: none;" onchange="uploadBackupFile(this)">
+                </div>
+                <span style="color: var(--text-muted); font-size: 11px; display: block; margin-top: 6px; line-height: 1.4;">
+                    Commit se pehle <code>python sync_live_backup.py</code> chalane par live data auto-save hokar git me lock ho jata hai.
                 </span>
             </div>
 
@@ -1238,6 +1239,29 @@ DASHBOARD_HTML = """
             }
         } catch(e) {}
     }
+    async function uploadBackupFile(input) {
+        const file = input.files && input.files[0];
+        if (!file) return;
+        try {
+            const text = await file.text();
+            const payload = JSON.parse(text);
+            const res = await fetch('/api/restore', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (data.success) {
+                showToast("✅ Backup restored live! Refreshing...");
+                setTimeout(() => location.reload(), 1000);
+            } else {
+                showToast(`❌ Restore failed: ${data.error}`);
+            }
+        } catch(e) {
+            showToast("❌ Invalid backup JSON file");
+        }
+        input.value = '';
+    }
     setInterval(refreshStatus, 8000);
 </script>
 
@@ -1274,7 +1298,6 @@ def index():
         active_trade=snap["active_trade"],
         paper_trades=snap["paper_trades"],
         activity_feed=snap["activity_feed"],
-        cloud_db_active=snap["cloud_db_active"],
         net_profit=snap["net_profit"],
         net_profit_str=f"{snap['net_profit']:,.2f}",
         unrealized_pnl_str=f"{snap['unrealized_pnl']:,.2f}",
@@ -1294,7 +1317,6 @@ def health():
         "status": "healthy",
         "service": "nifty_options_algo",
         "timestamp_ist": datetime.now(IST).isoformat(),
-        "cloud_db_active": snap["cloud_db_active"],
         "today_trades": st["today_trades"],
         "max_trades": cfg["max_trades_per_day"],
         "trading_mode": cfg.get("trading_mode", "balanced"),
@@ -1389,7 +1411,6 @@ def api_journal():
 
     return jsonify({
         "success": True,
-        "cloud_db_active": snap["cloud_db_active"],
         "total_trades_logged": len(trades),
         "trades": trades,
         "paper_trades": snap["paper_trades"],
