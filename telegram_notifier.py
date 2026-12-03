@@ -6,6 +6,7 @@ Notification Engine:
 """
 import requests
 import json
+import time
 import pytz
 try:
     import winsound
@@ -35,20 +36,33 @@ class AlertNotifier:
         except Exception:
             pass
 
-    def send_telegram_message(self, message: str):
+    def send_telegram_message(self, message: str, max_retries=3):
         if not self.telegram_active:
             return False
-        try:
-            url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
-            payload = {
-                "chat_id": self.chat_id,
-                "text": message,
-                "parse_mode": "Markdown"
-            }
-            res = requests.post(url, json=payload, timeout=3)
-            return res.status_code == 200
-        except Exception:
-            return False
+        url = f"https://api.telegram.org/bot{self.bot_token}/sendMessage"
+        payload = {
+            "chat_id": self.chat_id,
+            "text": message,
+            "parse_mode": "Markdown"
+        }
+        for attempt in range(max_retries):
+            try:
+                res = requests.post(url, json=payload, timeout=8)
+                if res.status_code == 200:
+                    return True
+                # Fallback to plain text if Markdown entity parsing fails on special characters
+                if res.status_code == 400 and "parse_mode" in payload:
+                    print(f"[Telegram Warning] Markdown parse error (400), retrying plain text...")
+                    payload = {"chat_id": self.chat_id, "text": message.replace("*", "").replace("`", "")}
+                    res2 = requests.post(url, json=payload, timeout=8)
+                    if res2.status_code == 200:
+                        return True
+                print(f"[Telegram Error] Attempt {attempt + 1}/{max_retries} HTTP {res.status_code}: {res.text[:150]}")
+            except Exception as e:
+                print(f"[Telegram Error] Attempt {attempt + 1}/{max_retries}: {e}")
+            if attempt < max_retries - 1:
+                time.sleep(0.8)
+        return False
 
     def notify_entry_signal(self, symbol, option_type, strike, entry_price, sl_price, target_price, qty=25, reason="", sl_pts=None, target_pts=None):
         if sl_pts is None:
@@ -138,6 +152,37 @@ class AlertNotifier:
             f"⏰ _{now_str}_"
         )
         self.send_telegram_message(telegram_msg)
+
+    def notify_trail_stepup(self, symbol, option_type, strike, entry_price, new_sl_price, current_spot):
+        """Sends an update whenever Jackpot Runner ratchets Trailing SL up significantly (>= ₹5)."""
+        now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")
+        locked_pts = round(new_sl_price - entry_price, 1)
+        print(f"[Telegram] Trail SL Raised: {symbol} {strike} {option_type} -> ₹{new_sl_price:.2f}")
+        telegram_msg = (
+            f"📈 *RUNNER SL RAISED UP!*\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🎯 *Contract:* `{symbol} {strike} {option_type}`\n"
+            f"📍 *Nifty Spot:* `{current_spot:,.2f}`\n"
+            f"🔒 *New Trailing SL:* `₹{new_sl_price:.2f}` _(+{locked_pts:.1f} pts Locked!)_\n"
+            f"💡 *Action:* Groww me SL ko upar *₹{new_sl_price:.0f}* par shift kar dein!\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"⏰ _{now_str}_"
+        )
+        self.send_telegram_message(telegram_msg)
+
+    def notify_system_alert(self, emoji, title, body_lines):
+        """Sends a formatted system/risk-guard notification to Telegram."""
+        now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")
+        details = "\n".join(body_lines)
+        print(f"[Telegram System Alert] {title}")
+        telegram_msg = (
+            f"{emoji} *{title}*\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"{details}\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"⏰ _{now_str}_"
+        )
+        return self.send_telegram_message(telegram_msg)
 
     def notify_exit_signal(self, symbol, option_type, strike, exit_price, pnl, exit_reason="", trades_today=1, max_trades=5):
         now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")

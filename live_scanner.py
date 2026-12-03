@@ -50,8 +50,22 @@ class LiveSignalScanner:
         self.activity_path = os.path.join(self.data_dir, "activity_log.json")
 
         self.last_scanned_candle = None
+        self._consecutive_empty_scans = 0
+        self._last_feed_alert_at = None
+        self._last_blocked_signal_candle = None
         self.active_trade = self._load_active_trade()
         self.today_trades_done = self._count_today_trades()
+
+    def _claim_daily_alert(self, alert_key, today_str):
+        """Returns True once per day across container restarts using persistent alert_dates store."""
+        dates = persistence.get_json("alert_dates")
+        if not isinstance(dates, dict):
+            dates = {}
+        if dates.get(alert_key) == today_str:
+            return False
+        dates[alert_key] = today_str
+        persistence.set_json("alert_dates", dates)
+        return True
 
     def log_activity(self, category, title, detail="", spot=None):
         """Appends a timestamped activity event to persistent storage (latest 50 kept)."""
@@ -223,6 +237,7 @@ class LiveSignalScanner:
                     trade["sl_price"] = round(max(0.5, entry_prem + (locked_spot_move * delta)), 2)
 
                 if just_activated:
+                    trade["last_notified_sl"] = trade["sl_price"]
                     self.log_activity("RISK", f"Jackpot Runner Active (+{lock_r}R) on {trade['strike']} {trade['type']}", f"Trail SL: ₹{trade['sl_price']}", current_spot)
                     self.notifier.notify_jackpot_runner_lock(
                         symbol=self.config.INSTRUMENT,
@@ -281,6 +296,19 @@ class LiveSignalScanner:
         trade["unrealized_pnl"] = round((live_est - entry_prem) * trade["qty"], 2)
 
         if not exit_triggered:
+            if trade.get("runner_active", False):
+                prev_notified = float(trade.get("last_notified_sl", trade["sl_price"]))
+                if (float(trade["sl_price"]) - prev_notified) >= 5.0:
+                    trade["last_notified_sl"] = trade["sl_price"]
+                    self.log_activity("RISK", f"Runner SL Raised on {trade['strike']} {trade['type']}", f"New Trail SL: ₹{trade['sl_price']}", current_spot)
+                    self.notifier.notify_trail_stepup(
+                        symbol=self.config.INSTRUMENT,
+                        option_type=trade["type"],
+                        strike=trade["strike"],
+                        entry_price=entry_prem,
+                        new_sl_price=trade["sl_price"],
+                        current_spot=current_spot
+                    )
             self._save_active_trade(trade)
             return None
 
@@ -347,14 +375,29 @@ class LiveSignalScanner:
         """Scans latest closed 5m candle, manages open paper position, and fires validated entries."""
         self.today_trades_done = self._count_today_trades()
 
+        now_ist = datetime.now(IST)
         df = self.loader.fetch_data(period="5d", interval="5m")
         if df.empty:
+            self._consecutive_empty_scans += 1
             print("[Scanner] No market data received.")
+            is_open_win = now_ist.weekday() < 5 and dtime(9, 15) <= now_ist.time() <= dtime(15, 30)
+            if is_open_win and self._consecutive_empty_scans >= 3:
+                cooldown_ok = (self._last_feed_alert_at is None) or ((now_ist - self._last_feed_alert_at).total_seconds() >= 1800)
+                if cooldown_ok:
+                    self._last_feed_alert_at = now_ist
+                    self.log_activity("SYSTEM", "Market Data Feed Delay Warning", f"{self._consecutive_empty_scans} empty scans from Yahoo Finance")
+                    self.notifier.notify_system_alert(
+                        "⚠️", "LIVE DATA FEED DELAY",
+                        [
+                            f"📡 *Status:* {self._consecutive_empty_scans} consecutive empty scans",
+                            "📌 *Cause:* Yahoo Finance temporary feed gap",
+                            "🛡️ *Action:* Algo retrying automatically every 60s."
+                        ]
+                    )
             return None
 
+        self._consecutive_empty_scans = 0
         df_signals = self.strategy.generate_signals(df)
-
-        now_ist = datetime.now(IST)
         latest_candle = df_signals.iloc[-1]
         candle_end_time = latest_candle.name + pd.Timedelta(minutes=5)
 
@@ -422,6 +465,44 @@ class LiveSignalScanner:
         is_today_candle = str(candle_time).startswith(today_str)
         daily_pnl = self._get_today_realized_pnl()
         kill_switch_hit = daily_pnl <= -abs(self.config.MAX_DAILY_LOSS)
+
+        # Daily Risk Guard & Limit Telegram Alerts (once per day, zero spam)
+        if is_today_candle and kill_switch_hit and self._claim_daily_alert("kill_switch", today_str):
+            self.log_activity("RISK", "Daily Kill-Switch Triggered", f"Realized P&L: ₹{daily_pnl:+.2f} (Limit -₹{self.config.MAX_DAILY_LOSS:.0f})", spot_price)
+            self.notifier.notify_system_alert(
+                "🛑", "DAILY KILL-SWITCH TRIGGERED",
+                [
+                    f"📉 *Today Realized P&L:* `₹{daily_pnl:+.2f}`",
+                    f"🛡️ *Max Loss Limit:* `-₹{self.config.MAX_DAILY_LOSS:.0f}`",
+                    "🔒 *Action:* Paper OMS paused today to protect capital."
+                ]
+            )
+        elif is_today_candle and not kill_switch_hit and self.active_trade is None and self.today_trades_done >= self.config.MAX_TRADES_PER_DAY and self._claim_daily_alert("max_trades", today_str):
+            self.log_activity("RISK", "Daily Trade Limit Reached", f"{self.today_trades_done} / {self.config.MAX_TRADES_PER_DAY} Trades Completed", spot_price)
+            self.notifier.notify_system_alert(
+                "✅", "DAILY TRADE LIMIT REACHED",
+                [
+                    f"📊 *Trades Executed:* `{self.today_trades_done} / {self.config.MAX_TRADES_PER_DAY}`",
+                    f"💰 *Today Realized P&L:* `₹{daily_pnl:+.2f}`",
+                    "🛌 *Action:* Paper limit complete. Monitoring closed signals only."
+                ]
+            )
+
+        # Even if Paper OMS guard paused auto-trades, notify user on Telegram when a fresh breakout fires
+        if is_today_candle and signal in [1, -1] and (kill_switch_hit or self.today_trades_done >= self.config.MAX_TRADES_PER_DAY) and self.active_trade is None and self._last_blocked_signal_candle != str(candle_time):
+            self._last_blocked_signal_candle = str(candle_time)
+            guard_reason = "Daily Loss Kill-Switch Active" if kill_switch_hit else f"Max Trades ({self.config.MAX_TRADES_PER_DAY}) Reached"
+            opt_t = "CE" if signal == 1 else "PE"
+            stk = self.pricing.get_atm_strike(spot_price, step=50)
+            self.log_activity("TELEGRAM", f"Signal Alert (Guard Active): {stk} {opt_t}", guard_reason, spot_price)
+            self.notifier.notify_system_alert(
+                "🔔", f"SIGNAL ALERT (GUARD ACTIVE): BUY {opt_t}",
+                [
+                    f"🎯 *Strike:* `NIFTY {stk} {opt_t}` @ Spot `{spot_price:,.2f}`",
+                    f"📊 *15m / KER:* {trend_15m} | KER `{ker:.2f}`",
+                    f"🛡️ *Paper Guard:* {guard_reason} (Manual discretion only)"
+                ]
+            )
 
         trade_info = None
         if (

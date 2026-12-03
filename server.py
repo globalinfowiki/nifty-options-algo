@@ -172,9 +172,16 @@ def background_scanner_thread():
         print(f"[Worker Error] {e}")
 
     last_scan_date = None
-    premarket_sent_date = None
-    orb_sent_date = None
-    wrap_sent_date = None
+
+    def _claim_scheduled_alert(key, d_str):
+        dates = persistence.get_json("alert_dates")
+        if not isinstance(dates, dict):
+            dates = {}
+        if dates.get(key) == d_str:
+            return False
+        dates[key] = d_str
+        persistence.set_json("alert_dates", dates)
+        return True
 
     while True:
         try:
@@ -216,8 +223,10 @@ def background_scanner_thread():
                 scanner_status["last_scan_ist"] = now_ist.strftime("%d-%b-%Y %I:%M:%S %p") + ("" if market_open else " (Market Closed)")
                 scanner_status["today_trades"] = scanner.today_trades_done
 
-            # 1. Automated Pre-Market Good Morning Ping (09:10 AM Mon-Fri)
-            if now_ist.weekday() < 5 and now_ist.hour == 9 and 10 <= now_ist.minute <= 14 and premarket_sent_date != current_date:
+            today_key = str(current_date)
+
+            # 1. Automated Pre-Market Good Morning Ping (09:10 - 09:14 AM Mon-Fri)
+            if now_ist.weekday() < 5 and now_ist.hour == 9 and 10 <= now_ist.minute <= 14 and _claim_scheduled_alert("premarket", today_key):
                 try:
                     notifier = AlertNotifier()
                     mode_label = current_user_config.get("trading_mode", "balanced").upper()
@@ -234,18 +243,17 @@ def background_scanner_thread():
                         "━━━━━━━━━━━━━━━━━━━━\n"
                         "Cloud scanner is active. Stay disciplined today! 🚀"
                     )
-                    premarket_sent_date = current_date
                     if scanner:
                         scanner.log_activity("TELEGRAM", "Sent Pre-Market Wakeup Alert (09:10 AM)", f"Mode: {mode_label} | {lot_text}")
                 except Exception as ex:
                     print(f"[Pre-market Alert Error] {ex}")
 
-            # 2. Automated Opening Range Ready Ping (09:31 - 09:38 AM Mon-Fri, AFTER 09:30 scan)
-            if now_ist.weekday() < 5 and now_ist.hour == 9 and 31 <= now_ist.minute <= 38 and orb_sent_date != current_date:
+            # 2. Automated Opening Range Ready Ping (09:31 - 09:45 AM Mon-Fri, AFTER ORB > 0)
+            orb_h = float(scanner_status.get("orb_high", 0.0) or 0.0)
+            orb_l = float(scanner_status.get("orb_low", 0.0) or 0.0)
+            if now_ist.weekday() < 5 and now_ist.hour == 9 and 31 <= now_ist.minute <= 45 and orb_h > 0 and orb_l > 0 and _claim_scheduled_alert("orb", today_key):
                 try:
                     notifier = AlertNotifier()
-                    orb_h = scanner_status.get("orb_high", 0.0)
-                    orb_l = scanner_status.get("orb_low", 0.0)
                     trend = scanner_status.get("trend_15m", "NEUTRAL")
                     mode_label = current_user_config.get("trading_mode", "balanced").upper()
                     notifier.send_telegram_message(
@@ -259,19 +267,18 @@ def background_scanner_thread():
                         "━━━━━━━━━━━━━━━━━━━━\n"
                         "Scanner active! Waiting for 5-min confirmed breakout. Stay tuned! 🔔"
                     )
-                    orb_sent_date = current_date
                     if scanner:
                         scanner.log_activity("TELEGRAM", "Sent Opening Range Alert (09:30 AM ORB)", f"High: {orb_h} | Low: {orb_l} | 15m: {trend}")
                 except Exception as ex:
                     print(f"[ORB Alert Error] {ex}")
 
-            # 3. Automated Market Wrap Ping (15:35 PM Mon-Fri)
-            if now_ist.weekday() < 5 and now_ist.hour == 15 and 35 <= now_ist.minute <= 40 and wrap_sent_date != current_date:
+            # 3. Automated Market Wrap Ping (15:35 - 15:45 PM Mon-Fri)
+            if now_ist.weekday() < 5 and now_ist.hour == 15 and 35 <= now_ist.minute <= 45 and _claim_scheduled_alert("wrap", today_key):
                 try:
                     notifier = AlertNotifier()
                     snap = get_live_dashboard_snapshot()
                     trades_done = snap["state"]["today_trades"]
-                    max_trades = snap["cfg"].get("max_trades_per_day", 1)
+                    max_trades = snap["cfg"].get("max_trades_per_day", 5)
                     notifier.send_telegram_message(
                         "🏁 *DAILY MARKET WRAP (NSE CLOSED)*\n"
                         "━━━━━━━━━━━━━━━━━━━━\n"
@@ -282,7 +289,6 @@ def background_scanner_thread():
                         "━━━━━━━━━━━━━━━━━━━━\n"
                         "Session finished. Scanner resting until tomorrow 09:15 AM! 🛌"
                     )
-                    wrap_sent_date = current_date
                     if scanner:
                         scanner.log_activity("TELEGRAM", "Sent Daily Market Wrap Alert (03:35 PM)", f"Trades: {trades_done}/{max_trades} | Net P&L: ₹{snap['net_profit']:+,.2f}")
                 except Exception as ex:
