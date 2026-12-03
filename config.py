@@ -31,8 +31,8 @@ class TradingConfig:
     # Risk Management & Kill-Switch for ₹5,000 Capital
     RISK_REWARD_RATIO: float = 2.0    # 1:2 R:R strictly
     TRAIL_TO_BREAKEVEN_AT_1R: bool = True
-    MAX_DAILY_LOSS: float = 350.0     # ₹350 Daily Max Loss Kill-Switch (strictly adapted for ₹5,000)
-    MAX_TRADES_PER_DAY: int = 1       # 1 high-probability trade per day
+    MAX_DAILY_LOSS: float = 700.0     # ₹700 Daily Max Loss Kill-Switch (allows 5 trades/day recovery)
+    MAX_TRADES_PER_DAY: int = 5       # V5 Standard: up to 5 high-conviction trades per day
     MAX_TRADE_DURATION_MINS: int = 75 # Theta protection exit
     
     # Intraday Timing Constraints (IST)

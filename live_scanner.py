@@ -184,6 +184,14 @@ class LiveSignalScanner:
                 trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
                 trade["trailed_to_be"] = True
                 self.log_activity("RISK", f"Trailing SL Locked (+0.5R) on {trade['strike']} CE", f"New SL: ₹{trade['sl_price']}", current_spot)
+                self.notifier.notify_trailing_sl_lock(
+                    symbol=self.config.INSTRUMENT,
+                    option_type="CE",
+                    strike=trade["strike"],
+                    entry_price=entry_prem,
+                    new_sl_price=trade["sl_price"],
+                    current_spot=current_spot
+                )
 
             if spot_low <= trade["sl_spot"]:
                 exit_triggered = True
@@ -207,6 +215,14 @@ class LiveSignalScanner:
                 trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
                 trade["trailed_to_be"] = True
                 self.log_activity("RISK", f"Trailing SL Locked (+0.5R) on {trade['strike']} PE", f"New SL: ₹{trade['sl_price']}", current_spot)
+                self.notifier.notify_trailing_sl_lock(
+                    symbol=self.config.INSTRUMENT,
+                    option_type="PE",
+                    strike=trade["strike"],
+                    entry_price=entry_prem,
+                    new_sl_price=trade["sl_price"],
+                    current_spot=current_spot
+                )
 
             if spot_high >= trade["sl_spot"]:
                 exit_triggered = True
@@ -287,7 +303,9 @@ class LiveSignalScanner:
             strike=trade["strike"],
             exit_price=net_exit_prem,
             pnl=net_pnl,
-            exit_reason=exit_reason
+            exit_reason=exit_reason,
+            trades_today=self.today_trades_done,
+            max_trades=self.config.MAX_TRADES_PER_DAY
         )
         return trade
 
@@ -404,13 +422,14 @@ class LiveSignalScanner:
             option_type = "CE" if signal == 1 else "PE"
             strike = self.pricing.get_atm_strike(spot_price, step=50)
 
-            # Accurate Black-Scholes estimate calibrated to NSE Tuesday Weekly Expiry
+            # Accurate Black-Scholes estimate calibrated to NSE Tuesday Weekly Expiry + Live India VIX
+            live_iv = self.loader.fetch_live_vix(default_iv=self.config.DEFAULT_IV)
             bs_price, delta = self.pricing.estimate_live_option_price(
                 spot=spot_price,
                 strike=strike,
                 option_type=option_type,
                 now_ist=now_ist,
-                iv=self.config.DEFAULT_IV
+                iv=live_iv
             )
             entry_price = round(bs_price + self.config.SLIPPAGE_POINTS, 2)
 
@@ -428,7 +447,7 @@ class LiveSignalScanner:
             target_spot = round(spot_price + reward_spot_pts, 2) if option_type == "CE" else round(spot_price - reward_spot_pts, 2)
 
             mode_label = getattr(self.config, "TRADING_MODE", "balanced").upper()
-            reason = f"{mode_label} ORB + 15m {trend_15m} (KER {ker:.2f})"
+            reason = f"{mode_label} ORB + ST + 15m {trend_15m} (KER {ker:.2f}, VIX {live_iv * 100:.1f}%)"
 
             self.notifier.notify_entry_signal(
                 symbol=self.config.INSTRUMENT,

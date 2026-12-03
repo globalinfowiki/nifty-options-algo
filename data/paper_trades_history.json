@@ -13,5 +13,20 @@
     "qty": 25,
     "strike": 25600,
     "type": "PE"
+  },
+  {
+    "entry_time": "2026-12-03 10:05:00+05:30",
+    "exit_time": "2026-12-03 11:05:00+05:30",
+    "type": "PE",
+    "strike": 25600,
+    "qty": 25,
+    "entry_spot": 25602.1,
+    "exit_spot": 25628.9,
+    "entry_premium": 158.24,
+    "exit_premium": 138.64,
+    "gross_pnl": -490.0,
+    "costs": 52.0,
+    "net_pnl": -542.0,
+    "exit_reason": "Stop-Loss Hit"
   }
 ]

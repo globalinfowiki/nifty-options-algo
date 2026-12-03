@@ -6,11 +6,14 @@ Notification Engine:
 """
 import requests
 import json
+import pytz
 try:
     import winsound
 except ImportError:
     winsound = None
 from datetime import datetime
+
+IST = pytz.timezone("Asia/Kolkata")
 
 class AlertNotifier:
     def __init__(self, bot_token="9148002055:AAHp3ZmZR2uvwdyF_ri3jxJdpNc-5fCDHqc", chat_id="7827646925"):
@@ -54,7 +57,7 @@ class AlertNotifier:
             target_pts = round(target_price - entry_price, 1)
         risk_per_lot = round(sl_pts * qty, 2)
         reward_per_lot = round(target_pts * qty, 2)
-        now_str = datetime.now().strftime("%I:%M %p | %d-%b-%Y")
+        now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")
 
         lots = max(1, qty // 25)
         lot_label = f"{lots} Lot" if lots == 1 else f"{lots} Lots"
@@ -100,9 +103,28 @@ class AlertNotifier:
         if sent:
             print("[Telegram] Alert delivered to your phone successfully.")
 
-    def notify_exit_signal(self, symbol, option_type, strike, exit_price, pnl, exit_reason=""):
-        now_str = datetime.now().strftime("%I:%M %p | %d-%b-%Y")
+    def notify_trailing_sl_lock(self, symbol, option_type, strike, entry_price, new_sl_price, current_spot):
+        """Sends an immediate Telegram alert when +1.4R is reached and +0.5R trailing SL locks profit."""
+        now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")
+        locked_pts = round(new_sl_price - entry_price, 1)
+        print(f"[Telegram] Trailing SL Locked (+0.5R): {symbol} {strike} {option_type} New SL ₹{new_sl_price:.2f}")
+        telegram_msg = (
+            f"🛡️ *TRAILING SL LOCKED (+0.5R PROFIT)*\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🎯 *Contract:* `{symbol} {strike} {option_type}`\n"
+            f"📍 *Nifty Spot:* `{current_spot:,.2f}`\n"
+            f"💵 *Entry Price:* `₹{entry_price:.2f}`\n"
+            f"🔒 *New Safe SL:* `₹{new_sl_price:.2f}` _(+{locked_pts:.1f} pts Locked!)_\n"
+            f"💡 *Groww Action:* Apne broker app me SL modify karke *₹{new_sl_price:.0f}* par upar le aao — ab is trade me loss nahi hoga!\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"⏰ _{now_str}_"
+        )
+        self.send_telegram_message(telegram_msg)
+
+    def notify_exit_signal(self, symbol, option_type, strike, exit_price, pnl, exit_reason="", trades_today=1, max_trades=5):
+        now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")
         emoji = "🎯 TARGET HIT!" if pnl > 0 else "🛑 STOP-LOSS EXIT"
+        status_label = f"Trades: {trades_today} / {max_trades} Done Today"
         
         self.play_sound("exit")
 
@@ -115,7 +137,7 @@ class AlertNotifier:
 ║  💵 Exit Price  : ₹{exit_price:<44.2f} ║
 ║  💰 Net P&L     : ₹{pnl:<44.2f} ║
 ║  📌 Exit Reason : {exit_reason:<46} ║
-║  🛡️ Status      : 1-Trade Per Day Rule (Today Closed)                ║
+║  🛡️ Status      : {status_label:<46} ║
 ╚══════════════════════════════════════════════════════════════════════╝
 """
         print(terminal_alert)
@@ -127,7 +149,7 @@ class AlertNotifier:
             f"💵 *Exit Price:* `₹{exit_price:.2f}`\n"
             f"💰 *Net P&L:* `₹{pnl:+.2f}`\n"
             f"📌 *Reason:* {exit_reason}\n"
-            f"🛡️ *Rule:* 1-Trade Per Day Done. System Resting.\n"
+            f"🛡️ *Status:* {status_label}\n"
             f"━━━━━━━━━━━━━━━━━━━━\n"
             f"⏰ _{now_str}_"
         )

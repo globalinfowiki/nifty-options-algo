@@ -16,6 +16,32 @@ class MarketDataLoader:
             "BANKNIFTY": "^NSEBANK"
         }
         self.ticker_symbol = self.symbol_map.get(instrument, "^NSEI")
+        self._vix_cache = {"iv": None, "fetched_at": None}
+
+    def fetch_live_vix(self, default_iv=0.14, ttl_minutes=30):
+        """
+        Fetches latest India VIX (^INDIAVIX) as annualized implied volatility (e.g. 15.31 -> 0.1531).
+        Uses an in-memory TTL cache to avoid redundant network requests on 5-minute scans.
+        """
+        now = datetime.now()
+        cached_iv = self._vix_cache.get("iv")
+        fetched_at = self._vix_cache.get("fetched_at")
+        if cached_iv is not None and fetched_at is not None:
+            if (now - fetched_at).total_seconds() < ttl_minutes * 60:
+                return cached_iv
+
+        try:
+            vix_df = yf.download("^INDIAVIX", period="5d", interval="1d", progress=False)
+            if not vix_df.empty and "Close" in vix_df.columns:
+                raw_close = vix_df["Close"].dropna().iloc[-1]
+                vix_val = float(raw_close.iloc[0]) if hasattr(raw_close, "iloc") else float(raw_close)
+                iv = round(max(0.08, min(0.60, vix_val / 100.0)), 4)
+                self._vix_cache = {"iv": iv, "fetched_at": now}
+                return iv
+        except Exception as e:
+            print(f"[Data] India VIX fetch fallback to default ({default_iv}): {e}")
+
+        return cached_iv if cached_iv is not None else default_iv
 
     def fetch_data(self, period="60d", interval="5m", cache_file=None, allow_synthetic=False):
         """

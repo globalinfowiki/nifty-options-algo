@@ -158,12 +158,16 @@ class MomentumOptionStrategy:
             ker_threshold = getattr(self.config, 'KER_THRESHOLD', 0.22)
 
             ce_breakout = (df['Close'] > df['ORB_High']) & (df['Close'].shift(1) <= df['ORB_High'])
+            # V5 Upgrade: Delayed SuperTrend Confirmation when price already broke ORB earlier
+            ce_st_confirm = (df['Close'] > df['ORB_High']) & (df['SuperTrend_Direction'] == 1) & (df['SuperTrend_Direction'].shift(1) == -1)
             ce_pullback = (df['Close'] > df['ORB_High']) & (df['SuperTrend_Direction'] == 1) & (df['EMA_Fast'] > df['EMA_Slow']) & (df['EMA_Fast'].shift(1) <= df['EMA_Slow'].shift(1))
-            ce_entry = ce_breakout | ce_pullback
+            ce_entry = ce_breakout | ce_st_confirm | ce_pullback
 
             pe_breakdown = (df['Close'] < df['ORB_Low']) & (df['Close'].shift(1) >= df['ORB_Low'])
+            # V5 Upgrade: Delayed SuperTrend Confirmation when price already broke ORB earlier
+            pe_st_confirm = (df['Close'] < df['ORB_Low']) & (df['SuperTrend_Direction'] == -1) & (df['SuperTrend_Direction'].shift(1) == 1)
             pe_pullback = (df['Close'] < df['ORB_Low']) & (df['SuperTrend_Direction'] == -1) & (df['EMA_Fast'] < df['EMA_Slow']) & (df['EMA_Fast'].shift(1) >= df['EMA_Slow'].shift(1))
-            pe_entry = pe_breakdown | pe_pullback
+            pe_entry = pe_breakdown | pe_st_confirm | pe_pullback
 
         # Combined Strategy Logic
         ce_filter = (df['Trend_15M'] == 1) & (df['SuperTrend_Direction'] == 1) & (df['KER'] > ker_threshold) & normal_gap & expiry_theta_filter & valid_time

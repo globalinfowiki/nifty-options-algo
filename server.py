@@ -28,8 +28,8 @@ def load_runtime_config():
     default_cfg = {
         "initial_capital": 5000.0,
         "lot_size": 25,
-        "max_trades_per_day": 1,
-        "max_daily_loss": 350.0,
+        "max_trades_per_day": 5,
+        "max_daily_loss": 700.0,
         "risk_reward_ratio": 2.0,
         "trading_mode": "balanced"
     }
@@ -229,8 +229,8 @@ def background_scanner_thread():
                         "⏰ *Time:* 09:10 AM IST\n"
                         "🏛️ *NSE Market:* Opens at 09:15 AM\n"
                         f"⚡ *Mode:* {mode_label} (Active Momentum)\n"
-                        f"📦 *Discipline:* Strictly {lot_text} | Max {current_user_config.get('max_trades_per_day', 1)} Trade\n"
-                        f"🛡️ *Kill-Switch:* ₹{current_user_config.get('max_daily_loss', 350):.0f} Max Loss Guard Active\n"
+                        f"📦 *Discipline:* Strictly {lot_text} | Max {current_user_config.get('max_trades_per_day', 5)} Trades\n"
+                        f"🛡️ *Kill-Switch:* ₹{current_user_config.get('max_daily_loss', 700):.0f} Max Loss Guard Active\n"
                         "━━━━━━━━━━━━━━━━━━━━\n"
                         "Cloud scanner is active. Stay disciplined today! 🚀"
                     )
@@ -712,12 +712,12 @@ DASHBOARD_HTML = """
         <div class="kpi-card">
             <div class="kpi-label">🎯 Strategy Win Rate</div>
             <div class="kpi-value mono" style="color: var(--green);" id="liveWinRateVal">{{ live_win_rate_str }}</div>
-            <div class="kpi-sub">60-Day Backtest: 73.3% / 65.5%</div>
+            <div class="kpi-sub">60-Day V5 Backtest: 63.4% WR (+₹2,043)</div>
         </div>
 
         <div class="kpi-card">
             <div class="kpi-label">🛡️ Today's Status &amp; Risk Guard</div>
-            <div class="kpi-value mono" style="color: var(--purple);" id="todayTradesVal">{{ today_trades }} / {{ current_trades }} Trade</div>
+            <div class="kpi-value mono" style="color: var(--purple);" id="todayTradesVal">{{ today_trades }} / {{ current_trades }} Trades</div>
             <div class="kpi-sub" id="liveKillSwitchSub">₹{{ current_loss }} Daily Max Loss Kill-Switch</div>
         </div>
     </div>
@@ -728,7 +728,7 @@ DASHBOARD_HTML = """
         <div class="panel">
             <div class="panel-header">
                 <div class="panel-title">🛡️ Institutional Strategy Filters</div>
-                <span class="tag tag-green">{{ current_mode.upper() }} ACTIVE</span>
+                <span class="tag tag-green">{{ current_mode.upper() }} V5 ACTIVE</span>
             </div>
             <table class="rules-table mono">
                 <tr>
@@ -736,8 +736,8 @@ DASHBOARD_HTML = """
                     <td><span class="tag tag-blue">KER &gt; {{ '0.22' if current_mode == 'balanced' else '0.38' }} (Chop Blocker)</span></td>
                 </tr>
                 <tr>
-                    <td>Toby Crabel 15m ORB</td>
-                    <td><span class="tag tag-purple">09:15 - 09:30 AM Breakout</span></td>
+                    <td>Toby Crabel 15m ORB + V5 ST</td>
+                    <td><span class="tag tag-purple">Breakout + Delayed ST Confirm</span></td>
                 </tr>
                 <tr>
                     <td>Alexander Elder 15m Anchor</td>
@@ -745,7 +745,7 @@ DASHBOARD_HTML = """
                 </tr>
                 <tr>
                     <td>Option Pricing Model</td>
-                    <td><span class="tag tag-blue">Black-Scholes (Tue Expiry)</span></td>
+                    <td><span class="tag tag-blue">Black-Scholes + Live India VIX</span></td>
                 </tr>
                 <tr>
                     <td>Live Paper OMS</td>
@@ -753,7 +753,7 @@ DASHBOARD_HTML = """
                 </tr>
                 <tr>
                     <td>Smart Trailing Stop</td>
-                    <td><span class="tag tag-green">+0.5R Locked at +1.4R</span></td>
+                    <td><span class="tag tag-green">+0.5R Locked + Telegram Alert</span></td>
                 </tr>
                 <tr>
                     <td>Risk-Reward Payoff</td>
@@ -882,8 +882,8 @@ DASHBOARD_HTML = """
                             <label style="color: var(--text-secondary); display: block; margin-bottom: 4px; font-weight: 500;">
                                 🎯 Max Trades/Day:
                             </label>
-                            <input type="number" id="inputTrades" value="{{ current_trades }}" class="setting-input" min="1" max="5">
-                            <span style="font-size: 10px; color: var(--text-muted);">Default: 1 Trade</span>
+                            <input type="number" id="inputTrades" value="{{ current_trades }}" class="setting-input" min="1" max="15">
+                            <span style="font-size: 10px; color: var(--text-muted);">Default: 5 Trades (Max 15)</span>
                         </div>
                     </div>
 
@@ -1136,7 +1136,7 @@ DASHBOARD_HTML = """
                 document.getElementById('liveAccountVal').innerText = `₹${capital.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
                 document.getElementById('liveQtySub').innerText = `Target ${qty} Qty Strictly`;
                 document.getElementById('liveKillSwitchSub').innerText = `₹${loss} Daily Max Loss Kill-Switch`;
-                document.getElementById('todayTradesVal').innerText = `0 / ${trades} Trade`;
+                document.getElementById('todayTradesVal').innerText = `0 / ${trades} Trades`;
                 if (document.getElementById('modeText')) {
                     document.getElementById('modeText').innerText = mode.toUpperCase();
                 }
@@ -1154,7 +1154,7 @@ DASHBOARD_HTML = """
             const res = await fetch('/health');
             const data = await res.json();
             if (data.today_trades !== undefined && data.max_trades !== undefined) {
-                document.getElementById('todayTradesVal').innerText = `${data.today_trades} / ${data.max_trades} Trade`;
+                document.getElementById('todayTradesVal').innerText = `${data.today_trades} / ${data.max_trades} Trades`;
             }
             if (data.spot) {
                 document.getElementById('liveSpotVal').innerText = `₹${data.spot}`;

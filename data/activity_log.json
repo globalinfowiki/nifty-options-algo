@@ -1,177 +1,352 @@
 [
   {
+    "time_ist": "03-Dec 03:35:27 PM",
     "category": "TELEGRAM",
-    "detail": "Trades: 1/1 | Net P&L: \u20b9-362.00",
-    "spot": null,
-    "time_ist": "02-Dec 03:35:24 PM",
-    "title": "Sent Daily Market Wrap Alert (03:35 PM)"
+    "title": "Sent Daily Market Wrap Alert (03:35 PM)",
+    "detail": "Trades: 1/10 | Net P&L: \u20b9-904.00",
+    "spot": null
   },
   {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.22 | ORB: 25654.6 - 25808.95",
-    "spot": 25670.0,
-    "time_ist": "02-Dec 03:30:18 PM",
-    "title": "5m Candle 15:25 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.45 | ORB: 25654.6 - 25808.95",
-    "spot": 25597.85,
-    "time_ist": "02-Dec 03:25:14 PM",
-    "title": "5m Candle 15:20 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.03 | ORB: 25654.6 - 25808.95",
-    "spot": 25597.85,
-    "time_ist": "02-Dec 03:20:09 PM",
-    "title": "5m Candle 15:15 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.03 | ORB: 25654.6 - 25808.95",
-    "spot": 25597.55,
-    "time_ist": "02-Dec 03:15:05 PM",
-    "title": "5m Candle 15:10 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.12 | ORB: 25654.6 - 25808.95",
-    "spot": 25589.2,
-    "time_ist": "02-Dec 03:10:01 PM",
-    "title": "5m Candle 15:05 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.14 | ORB: 25654.6 - 25808.95",
-    "spot": 25591.7,
-    "time_ist": "02-Dec 03:05:57 PM",
-    "title": "5m Candle 15:00 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.04 | ORB: 25654.6 - 25808.95",
-    "spot": 25592.85,
-    "time_ist": "02-Dec 03:00:53 PM",
-    "title": "5m Candle 14:55 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.20 | ORB: 25654.6 - 25808.95",
-    "spot": 25618.65,
-    "time_ist": "02-Dec 02:55:49 PM",
-    "title": "5m Candle 14:50 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.18 | ORB: 25654.6 - 25808.95",
-    "spot": 25621.65,
-    "time_ist": "02-Dec 02:50:45 PM",
-    "title": "5m Candle 14:45 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.20 | ORB: 25654.6 - 25808.95",
-    "spot": 25633.4,
-    "time_ist": "02-Dec 02:45:41 PM",
-    "title": "5m Candle 14:40 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.31 | ORB: 25654.6 - 25808.95",
-    "spot": 25640.65,
-    "time_ist": "02-Dec 02:40:37 PM",
-    "title": "5m Candle 14:35 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.27 | ORB: 25654.6 - 25808.95",
-    "spot": 25629.8,
-    "time_ist": "02-Dec 02:35:33 PM",
-    "title": "5m Candle 14:30 Scanned \u2014 Daily Max Trade Limit Complete (Resting)"
-  },
-  {
-    "category": "EXIT",
-    "detail": "Exit \u20b9159.16 | Net P&L: \u20b9-362.00",
-    "spot": 25629.8,
-    "time_ist": "02-Dec 02:35:32 PM",
-    "title": "Paper Trade Closed: NIFTY 25600 PE (Stop-Loss Hit)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.04 | ORB: 25654.6 - 25808.95",
-    "spot": 25601.3,
-    "time_ist": "02-Dec 02:30:28 PM",
-    "title": "5m Candle 14:25 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9169.18)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.39 | ORB: 25654.6 - 25808.95",
-    "spot": 25594.85,
-    "time_ist": "02-Dec 02:25:23 PM",
-    "title": "5m Candle 14:20 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9172.36)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.31 | ORB: 25654.6 - 25808.95",
-    "spot": 25601.75,
-    "time_ist": "02-Dec 02:20:19 PM",
-    "title": "5m Candle 14:15 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9169.22)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.44 | ORB: 25654.6 - 25808.95",
-    "spot": 25606.05,
-    "time_ist": "02-Dec 02:15:15 PM",
-    "title": "5m Candle 14:10 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9167.31)"
-  },
-  {
-    "category": "SCAN",
-    "detail": "15m: BEARISH | KER: 0.73 | ORB: 25654.6 - 25808.95",
-    "spot": 25588.3,
-    "time_ist": "02-Dec 02:10:10 PM",
-    "title": "5m Candle 14:05 Scanned \u2014 Managing Open 25600 PE (LTP \u20b9175.83)"
-  },
-  {
-    "category": "TRADE",
-    "detail": "Entry \u20b9171.56 | SL \u20b9160.0 (-11.6 pts) | Target \u20b9194.8 (+23.2 pts)",
-    "spot": 25597.6,
-    "time_ist": "02-Dec 02:05:06 PM",
-    "title": "Paper BUY Opened: NIFTY 25600 PE (25 Qty)"
-  },
-  {
+    "time_ist": "03-Dec 03:30:22 PM",
     "category": "FILTER",
-    "detail": "15m: BEARISH | KER: 0.39 | ORB: 25654.6 - 25808.95",
-    "spot": 25603.8,
-    "time_ist": "02-Dec 02:00:00 PM",
-    "title": "5m Candle 13:55 Scanned \u2014 Filtered: SuperTrend Green"
+    "title": "5m Candle 15:25 Scanned \u2014 Filtered: Low Momentum KER 0.03 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.03 | ORB: 25723.2 - 25819.85",
+    "spot": 25613.65
   },
   {
+    "time_ist": "03-Dec 03:25:17 PM",
     "category": "FILTER",
-    "detail": "15m: BEARISH | KER: 0.27 | ORB: 25654.6 - 25808.95",
-    "spot": 25612.3,
-    "time_ist": "02-Dec 01:55:57 PM",
-    "title": "5m Candle 13:50 Scanned \u2014 Filtered: SuperTrend Green"
+    "title": "5m Candle 15:20 Scanned \u2014 Filtered: Low Momentum KER 0.09 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.09 | ORB: 25723.2 - 25819.85",
+    "spot": 25613.65
   },
   {
+    "time_ist": "03-Dec 03:20:13 PM",
     "category": "FILTER",
-    "detail": "15m: BEARISH | KER: 0.23 | ORB: 25654.6 - 25808.95",
-    "spot": 25608.5,
-    "time_ist": "02-Dec 01:50:53 PM",
-    "title": "5m Candle 13:45 Scanned \u2014 Filtered: SuperTrend Green"
+    "title": "5m Candle 15:15 Scanned \u2014 Filtered: Low Momentum KER 0.06 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.06 | ORB: 25723.2 - 25819.85",
+    "spot": 25613.65
   },
   {
+    "time_ist": "03-Dec 03:15:08 PM",
     "category": "FILTER",
-    "detail": "15m: BEARISH | KER: 0.09 | ORB: 25654.6 - 25808.95",
-    "spot": 25603.7,
-    "time_ist": "02-Dec 01:45:49 PM",
-    "title": "5m Candle 13:40 Scanned \u2014 Filtered: Low Momentum KER 0.09 <= 0.22, SuperTrend Green"
+    "title": "5m Candle 15:10 Scanned \u2014 Filtered: Low Momentum KER 0.20 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.20 | ORB: 25723.2 - 25819.85",
+    "spot": 25614.05
   },
   {
+    "time_ist": "03-Dec 03:10:04 PM",
     "category": "FILTER",
-    "detail": "15m: BEARISH | KER: 0.01 | ORB: 25654.6 - 25808.95",
-    "spot": 25603.75,
-    "time_ist": "02-Dec 01:40:45 PM",
-    "title": "5m Candle 13:35 Scanned \u2014 Filtered: Low Momentum KER 0.01 <= 0.22, SuperTrend Green"
+    "title": "5m Candle 15:05 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.24 | ORB: 25723.2 - 25819.85",
+    "spot": 25610.8
+  },
+  {
+    "time_ist": "03-Dec 03:06:00 PM",
+    "category": "FILTER",
+    "title": "5m Candle 15:00 Scanned \u2014 Filtered: Low Momentum KER 0.14 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.14 | ORB: 25723.2 - 25819.85",
+    "spot": 25591.5
+  },
+  {
+    "time_ist": "03-Dec 03:00:56 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:55 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.33 | ORB: 25723.2 - 25819.85",
+    "spot": 25570.65
+  },
+  {
+    "time_ist": "03-Dec 02:55:52 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:50 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.36 | ORB: 25723.2 - 25819.85",
+    "spot": 25576.2
+  },
+  {
+    "time_ist": "03-Dec 02:50:47 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:45 Scanned \u2014 Filtered: Low Momentum KER 0.15 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.15 | ORB: 25723.2 - 25819.85",
+    "spot": 25578.8
+  },
+  {
+    "time_ist": "03-Dec 02:45:43 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:40 Scanned \u2014 Filtered: Low Momentum KER 0.03 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.03 | ORB: 25723.2 - 25819.85",
+    "spot": 25604.65
+  },
+  {
+    "time_ist": "03-Dec 02:40:38 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:35 Scanned \u2014 Filtered: Low Momentum KER 0.15 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.15 | ORB: 25723.2 - 25819.85",
+    "spot": 25611.25
+  },
+  {
+    "time_ist": "03-Dec 02:35:34 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:30 Scanned \u2014 Filtered: Low Momentum KER 0.10 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.10 | ORB: 25723.2 - 25819.85",
+    "spot": 25605.4
+  },
+  {
+    "time_ist": "03-Dec 02:30:30 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:25 Scanned \u2014 Filtered: Low Momentum KER 0.04 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.04 | ORB: 25723.2 - 25819.85",
+    "spot": 25608.4
+  },
+  {
+    "time_ist": "03-Dec 02:25:25 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:20 Scanned \u2014 Filtered: Low Momentum KER 0.05 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.05 | ORB: 25723.2 - 25819.85",
+    "spot": 25592.9
+  },
+  {
+    "time_ist": "03-Dec 02:20:20 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:15 Scanned \u2014 Filtered: Low Momentum KER 0.04 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.04 | ORB: 25723.2 - 25819.85",
+    "spot": 25583.45
+  },
+  {
+    "time_ist": "03-Dec 02:15:16 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:10 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.34 | ORB: 25723.2 - 25819.85",
+    "spot": 25608.45
+  },
+  {
+    "time_ist": "03-Dec 02:10:12 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:05 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.37 | ORB: 25723.2 - 25819.85",
+    "spot": 25604.65
+  },
+  {
+    "time_ist": "03-Dec 02:05:07 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:00 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.34 | ORB: 25723.2 - 25819.85",
+    "spot": 25615.6
+  },
+  {
+    "time_ist": "03-Dec 02:00:03 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:55 Scanned \u2014 Filtered: Low Momentum KER 0.20 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.20 | ORB: 25723.2 - 25819.85",
+    "spot": 25596.9
+  },
+  {
+    "time_ist": "03-Dec 01:55:59 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:50 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.45 | ORB: 25723.2 - 25819.85",
+    "spot": 25608.0
+  },
+  {
+    "time_ist": "03-Dec 01:50:55 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:45 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.48 | ORB: 25723.2 - 25819.85",
+    "spot": 25593.6
+  },
+  {
+    "time_ist": "03-Dec 01:45:51 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:40 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.76 | ORB: 25723.2 - 25819.85",
+    "spot": 25618.7
+  },
+  {
+    "time_ist": "03-Dec 01:40:47 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:35 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.74 | ORB: 25723.2 - 25819.85",
+    "spot": 25602.35
+  },
+  {
+    "time_ist": "03-Dec 01:35:43 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:30 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.69 | ORB: 25723.2 - 25819.85",
+    "spot": 25599.65
+  },
+  {
+    "time_ist": "03-Dec 01:30:38 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:25 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.38 | ORB: 25723.2 - 25819.85",
+    "spot": 25577.95
+  },
+  {
+    "time_ist": "03-Dec 01:25:34 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:20 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.34 | ORB: 25723.2 - 25819.85",
+    "spot": 25559.0
+  },
+  {
+    "time_ist": "03-Dec 01:20:30 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:15 Scanned \u2014 Filtered: Low Momentum KER 0.15 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.15 | ORB: 25723.2 - 25819.85",
+    "spot": 25549.6
+  },
+  {
+    "time_ist": "03-Dec 01:15:27 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:10 Scanned \u2014 Filtered: Low Momentum KER 0.14 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.14 | ORB: 25723.2 - 25819.85",
+    "spot": 25563.25
+  },
+  {
+    "time_ist": "03-Dec 01:10:23 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:05 Scanned \u2014 Filtered: Low Momentum KER 0.20 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.20 | ORB: 25723.2 - 25819.85",
+    "spot": 25568.7
+  },
+  {
+    "time_ist": "03-Dec 01:05:19 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:00 Scanned \u2014 Filtered: Low Momentum KER 0.07 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.07 | ORB: 25723.2 - 25819.85",
+    "spot": 25535.05
+  },
+  {
+    "time_ist": "03-Dec 01:00:15 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:55 Scanned \u2014 Filtered: Low Momentum KER 0.11 <= 0.22",
+    "detail": "15m: BEARISH | KER: 0.11 | ORB: 25723.2 - 25819.85",
+    "spot": 25512.15
+  },
+  {
+    "time_ist": "03-Dec 12:55:11 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:50 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.40 | ORB: 25723.2 - 25819.85",
+    "spot": 25497.1
+  },
+  {
+    "time_ist": "03-Dec 12:50:07 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:45 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.50 | ORB: 25723.2 - 25819.85",
+    "spot": 25494.6
+  },
+  {
+    "time_ist": "03-Dec 12:45:02 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:40 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.50 | ORB: 25723.2 - 25819.85",
+    "spot": 25498.2
+  },
+  {
+    "time_ist": "03-Dec 12:40:59 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:35 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.45 | ORB: 25723.2 - 25819.85",
+    "spot": 25521.8
+  },
+  {
+    "time_ist": "03-Dec 12:35:55 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:30 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.66 | ORB: 25723.2 - 25819.85",
+    "spot": 25511.8
+  },
+  {
+    "time_ist": "03-Dec 12:30:50 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:25 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.64 | ORB: 25723.2 - 25819.85",
+    "spot": 25527.5
+  },
+  {
+    "time_ist": "03-Dec 12:25:46 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:20 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.67 | ORB: 25723.2 - 25819.85",
+    "spot": 25542.1
+  },
+  {
+    "time_ist": "03-Dec 12:20:42 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:15 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.76 | ORB: 25723.2 - 25819.85",
+    "spot": 25539.75
+  },
+  {
+    "time_ist": "03-Dec 12:15:37 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:10 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.96 | ORB: 25723.2 - 25819.85",
+    "spot": 25526.35
+  },
+  {
+    "time_ist": "03-Dec 12:10:34 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:05 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.80 | ORB: 25723.2 - 25819.85",
+    "spot": 25523.8
+  },
+  {
+    "time_ist": "03-Dec 12:05:30 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:00 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.78 | ORB: 25723.2 - 25819.85",
+    "spot": 25538.05
+  },
+  {
+    "time_ist": "03-Dec 12:00:26 PM",
+    "category": "FILTER",
+    "title": "5m Candle 11:55 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.60 | ORB: 25723.2 - 25819.85",
+    "spot": 25552.1
+  },
+  {
+    "time_ist": "03-Dec 11:55:23 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:50 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.51 | ORB: 25723.2 - 25819.85",
+    "spot": 25555.25
+  },
+  {
+    "time_ist": "03-Dec 11:52:22 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:45 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BEARISH | KER: 0.22 | ORB: 25723.2 - 25819.85",
+    "spot": 25568.8
+  },
+  {
+    "time_ist": "03-Dec 11:45:18 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:40 Scanned \u2014 Filtered: Low Momentum KER 0.09 <= 0.22",
+    "detail": "15m: BEARISH | KER: 0.09 | ORB: 25723.2 - 25819.85",
+    "spot": 25582.95
+  },
+  {
+    "time_ist": "03-Dec 11:40:14 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:35 Scanned \u2014 Filtered: Low Momentum KER 0.11 <= 0.22",
+    "detail": "15m: BEARISH | KER: 0.11 | ORB: 25723.2 - 25819.85",
+    "spot": 25591.2
+  },
+  {
+    "time_ist": "03-Dec 11:35:10 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:30 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.29 | ORB: 25723.2 - 25819.85",
+    "spot": 25616.85
+  },
+  {
+    "time_ist": "03-Dec 11:30:07 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:25 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.40 | ORB: 25723.2 - 25819.85",
+    "spot": 25638.7
   }
 ]
