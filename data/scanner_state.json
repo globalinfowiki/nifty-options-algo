@@ -1,6 +1,6 @@
 {
   "status": "Active & Scanning",
-  "last_scan_ist": "03-Dec-2026 09:00:57 PM (Market Closed)",
+  "last_scan_ist": "03-Dec-2026 09:06:49 PM (Market Closed)",
   "last_spot": 25613.65,
   "last_ker": 0.03,
   "trend_15m": "BEARISH",
@@ -8,5 +8,5 @@
   "orb_low": 25723.2,
   "today_trades": 1,
   "is_market_open": false,
-  "updated_at_ist": "2026-12-03T21:00:57.180539+05:30"
+  "updated_at_ist": "2026-12-03T21:06:49.723165+05:30"
 }

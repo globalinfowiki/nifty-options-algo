@@ -141,6 +141,11 @@ class LiveSignalScanner:
         records = persistence.get_list("paper_trades_history", legacy_csv="paper_trades_history.csv")
         return float(sum(float(r.get("net_pnl", 0.0)) for r in records if str(r.get("entry_time", "")).startswith(today_str)))
 
+    def _get_available_balance(self):
+        records = persistence.get_list("paper_trades_history", legacy_csv="paper_trades_history.csv")
+        total_realized = sum(float(r.get("net_pnl", 0.0)) for r in records)
+        return round(float(self.config.INITIAL_CAPITAL) + total_realized, 2)
+
     def _record_closed_trade(self, trade):
         record = {
             "entry_time": trade["entry_time"],
@@ -526,99 +531,127 @@ class LiveSignalScanner:
                 iv=live_iv
             )
             entry_price = round(bs_price + self.config.SLIPPAGE_POINTS, 2)
-
-            # Risk & Reward calibrated to Spot ATR + Option Delta
-            risk_spot_pts = max(12.0, min(40.0, atr * 1.25))
-            raw_sl_pts = round(risk_spot_pts * delta, 1)
-            sl_pts = round(min(raw_sl_pts, max(6.0, entry_price * 0.45)), 1)
-            risk_spot_pts = round(sl_pts / max(0.25, delta), 2)
-            target_pts = round(sl_pts * self.config.RISK_REWARD_RATIO, 1)
-            reward_spot_pts = round(risk_spot_pts * self.config.RISK_REWARD_RATIO, 2)
-
-            sl_price = round(max(2.0, entry_price - sl_pts), 1)
-            target_price = round(entry_price + target_pts, 1)
-            sl_spot = round(spot_price - risk_spot_pts, 2) if option_type == "CE" else round(spot_price + risk_spot_pts, 2)
-            target_spot = round(spot_price + reward_spot_pts, 2) if option_type == "CE" else round(spot_price - reward_spot_pts, 2)
-
-            mode_label = getattr(self.config, "TRADING_MODE", "balanced").upper()
-            reason = f"{mode_label} ORB + ST + 15m {trend_15m} (KER {ker:.2f}, VIX {live_iv * 100:.1f}%)"
-
-            self.notifier.notify_entry_signal(
-                symbol=self.config.INSTRUMENT,
-                option_type=option_type,
-                strike=strike,
+            avail_bal = self._get_available_balance()
+            alloc = self.pricing.compute_capital_allocation(
+                available_balance=avail_bal,
                 entry_price=entry_price,
-                sl_price=sl_price,
-                target_price=target_price,
-                qty=self.config.LOT_SIZE,
-                reason=reason,
-                sl_pts=sl_pts,
-                target_pts=target_pts
+                target_qty=self.config.LOT_SIZE,
+                lot_step=25,
+                initial_capital=self.config.INITIAL_CAPITAL,
+                today_realized_pnl=daily_pnl,
+                max_daily_loss=self.config.MAX_DAILY_LOSS,
             )
 
-            # Open Virtual Paper Trade in persistent OMS
-            self.active_trade = {
-                "status": "OPEN",
-                "entry_time": str(candle_time),
-                "type": option_type,
-                "strike": strike,
-                "qty": int(self.config.LOT_SIZE),
-                "delta": delta,
-                "entry_spot": round(spot_price, 2),
-                "best_spot": round(spot_price, 2),
-                "entry_premium": entry_price,
-                "sl_spot": sl_spot,
-                "target_spot": target_spot,
-                "sl_price": sl_price,
-                "target_price": target_price,
-                "initial_risk_pts": risk_spot_pts,
-                "trailed_to_be": False,
-                "runner_active": False,
-                "bars_held": 0,
-                "current_ltp": entry_price,
-                "unrealized_pnl": 0.0,
-                "reason": reason
-            }
-            self._save_active_trade(self.active_trade)
+            if alloc["approved_qty"] <= 0:
+                self.log_activity("RISK", f"Capital Guard Skipped: {strike} {option_type}", alloc["note"], spot_price)
+                self.notifier.notify_system_alert(
+                    "🛡️", "CAPITAL GUARD: TRADE SKIPPED",
+                    [
+                        f"🎯 *Setup:* `NIFTY {strike} {option_type}` @ `₹{entry_price:.2f}`",
+                        f"💰 *Balance:* `₹{avail_bal:,.2f}`",
+                        f"🚫 *Reason:* {alloc['note']}"
+                    ]
+                )
+            else:
+                approved_qty = alloc["approved_qty"]
+                # Risk & Reward calibrated to Spot ATR + Option Delta
+                risk_spot_pts = max(12.0, min(40.0, atr * 1.25))
+                raw_sl_pts = round(risk_spot_pts * delta, 1)
+                sl_pts = round(min(raw_sl_pts, max(6.0, entry_price * 0.45)), 1)
+                risk_spot_pts = round(sl_pts / max(0.25, delta), 2)
+                target_pts = round(sl_pts * self.config.RISK_REWARD_RATIO, 1)
+                reward_spot_pts = round(risk_spot_pts * self.config.RISK_REWARD_RATIO, 2)
 
-            # Record entry signal in live trade journal (DB + CSV)
-            try:
-                sig_rec = {
-                    "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-                    "candle_time": str(candle_time),
+                sl_price = round(max(2.0, entry_price - sl_pts), 1)
+                target_price = round(entry_price + target_pts, 1)
+                sl_spot = round(spot_price - risk_spot_pts, 2) if option_type == "CE" else round(spot_price + risk_spot_pts, 2)
+                target_spot = round(spot_price + reward_spot_pts, 2) if option_type == "CE" else round(spot_price - reward_spot_pts, 2)
+
+                mode_label = getattr(self.config, "TRADING_MODE", "balanced").upper()
+                reason = f"{mode_label} ORB + ST + 15m {trend_15m} (KER {ker:.2f}, VIX {live_iv * 100:.1f}%)"
+
+                self.notifier.notify_entry_signal(
+                    symbol=self.config.INSTRUMENT,
+                    option_type=option_type,
+                    strike=strike,
+                    entry_price=entry_price,
+                    sl_price=sl_price,
+                    target_price=target_price,
+                    qty=approved_qty,
+                    reason=reason,
+                    sl_pts=sl_pts,
+                    target_pts=target_pts,
+                    alloc_info=alloc
+                )
+
+                # Open Virtual Paper Trade in persistent OMS
+                self.active_trade = {
+                    "status": "OPEN",
+                    "entry_time": str(candle_time),
                     "type": option_type,
-                    "strike": int(strike),
-                    "spot": round(spot_price, 2),
-                    "entry_price": round(entry_price, 2),
-                    "sl_price": round(sl_price, 2),
-                    "target_price": round(target_price, 2),
-                    "qty": int(self.config.LOT_SIZE),
-                    "reason": reason,
+                    "strike": strike,
+                    "qty": int(approved_qty),
+                    "delta": delta,
+                    "entry_spot": round(spot_price, 2),
+                    "best_spot": round(spot_price, 2),
+                    "entry_premium": entry_price,
+                    "invest_amount": alloc["invest_amount"],
+                    "reserve_left": alloc["reserve_left"],
+                    "alloc_note": alloc["note"],
+                    "sl_spot": sl_spot,
+                    "target_spot": target_spot,
+                    "sl_price": sl_price,
+                    "target_price": target_price,
+                    "initial_risk_pts": risk_spot_pts,
+                    "trailed_to_be": False,
+                    "runner_active": False,
+                    "bars_held": 0,
+                    "current_ltp": entry_price,
+                    "unrealized_pnl": 0.0,
+                    "reason": reason
                 }
-                persistence.append_to_list("live_trade_journal", sig_rec, legacy_csv="live_trade_journal.csv")
-                journal_path = os.path.join(self.data_dir, "live_trade_journal.csv")
-                is_new_j = not os.path.exists(journal_path)
-                with open(journal_path, "a", encoding="utf-8") as f_j:
-                    if is_new_j:
-                        f_j.write("timestamp,candle_time,type,strike,spot,entry_price,sl_price,target_price,qty,reason\n")
-                    f_j.write(f"{sig_rec['timestamp']},{candle_time},{option_type},{strike},{spot_price:.2f},{entry_price:.2f},{sl_price:.2f},{target_price:.2f},{self.config.LOT_SIZE},{reason}\n")
-            except Exception as e_j:
-                print(f"[Journal Error] {e_j}")
+                self._save_active_trade(self.active_trade)
 
-            self.today_trades_done = self._count_today_trades()
-            trade_info = {
-                "strike": strike,
-                "type": option_type,
-                "entry": entry_price,
-                "sl": sl_price,
-                "target": target_price
-            }
-            self.log_activity(
-                "TRADE",
-                f"Paper BUY Opened: NIFTY {strike} {option_type} ({self.config.LOT_SIZE} Qty)",
-                f"Entry ₹{entry_price} | SL ₹{sl_price} (-{sl_pts} pts) | Target ₹{target_price} (+{target_pts} pts)",
-                spot_price
-            )
+                # Record entry signal in live trade journal (DB + CSV)
+                try:
+                    sig_rec = {
+                        "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                        "candle_time": str(candle_time),
+                        "type": option_type,
+                        "strike": int(strike),
+                        "spot": round(spot_price, 2),
+                        "entry_price": round(entry_price, 2),
+                        "sl_price": round(sl_price, 2),
+                        "target_price": round(target_price, 2),
+                        "qty": int(approved_qty),
+                        "reason": reason,
+                    }
+                    persistence.append_to_list("live_trade_journal", sig_rec, legacy_csv="live_trade_journal.csv")
+                    journal_path = os.path.join(self.data_dir, "live_trade_journal.csv")
+                    is_new_j = not os.path.exists(journal_path)
+                    with open(journal_path, "a", encoding="utf-8") as f_j:
+                        if is_new_j:
+                            f_j.write("timestamp,candle_time,type,strike,spot,entry_price,sl_price,target_price,qty,reason\n")
+                        f_j.write(f"{sig_rec['timestamp']},{candle_time},{option_type},{strike},{spot_price:.2f},{entry_price:.2f},{sl_price:.2f},{target_price:.2f},{approved_qty},{reason}\n")
+                except Exception as e_j:
+                    print(f"[Journal Error] {e_j}")
+
+                self.today_trades_done = self._count_today_trades()
+                trade_info = {
+                    "strike": strike,
+                    "type": option_type,
+                    "entry": entry_price,
+                    "sl": sl_price,
+                    "target": target_price,
+                    "qty": int(approved_qty),
+                    "invest_amount": alloc["invest_amount"]
+                }
+                self.log_activity(
+                    "TRADE",
+                    f"Paper BUY Opened: NIFTY {strike} {option_type} ({approved_qty} Qty)",
+                    f"Entry ₹{entry_price} | Invested ₹{alloc['invest_amount']:,.0f} ({alloc['alloc_pct']}%) | Reserve ₹{alloc['reserve_left']:,.0f} | {alloc['note']}",
+                    spot_price
+                )
         else:
             decision_msg = self._explain_decision(eval_candle, candle_time, spot_price, orb_high, orb_low, trend_15m, ker, signal)
             cat = "FILTER" if "Filtered:" in decision_msg else "SCAN"

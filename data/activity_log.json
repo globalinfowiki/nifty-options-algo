@@ -1,5 +1,19 @@
 [
   {
+    "time_ist": "03-Dec 09:03:47 PM",
+    "category": "FILTER",
+    "title": "5m Candle 15:25 Scanned \u2014 Filtered: Low Momentum KER 0.03 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.03 | ORB: 25723.2 - 25819.85",
+    "spot": 25613.65
+  },
+  {
+    "time_ist": "03-Dec 09:03:45 PM",
+    "category": "SYSTEM",
+    "title": "Cloud Scanner Started (24/7 Render Worker)",
+    "detail": "Mode: BALANCED | Qty: 50",
+    "spot": null
+  },
+  {
     "time_ist": "03-Dec 08:32:34 PM",
     "category": "FILTER",
     "title": "5m Candle 15:25 Scanned \u2014 Filtered: Low Momentum KER 0.03 <= 0.22, SuperTrend Green",
@@ -334,19 +348,5 @@
     "title": "5m Candle 11:45 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
     "detail": "15m: BEARISH | KER: 0.22 | ORB: 25723.2 - 25819.85",
     "spot": 25568.8
-  },
-  {
-    "time_ist": "03-Dec 11:45:18 AM",
-    "category": "FILTER",
-    "title": "5m Candle 11:40 Scanned \u2014 Filtered: Low Momentum KER 0.09 <= 0.22",
-    "detail": "15m: BEARISH | KER: 0.09 | ORB: 25723.2 - 25819.85",
-    "spot": 25582.95
-  },
-  {
-    "time_ist": "03-Dec 11:40:14 AM",
-    "category": "FILTER",
-    "title": "5m Candle 11:35 Scanned \u2014 Filtered: Low Momentum KER 0.11 <= 0.22",
-    "detail": "15m: BEARISH | KER: 0.11 | ORB: 25723.2 - 25819.85",
-    "spot": 25591.2
   }
 ]

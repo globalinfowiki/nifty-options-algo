@@ -762,6 +762,10 @@ DASHBOARD_HTML = """
                     <td><span class="tag tag-green">+0.5R at 1.4R | +1.95R Trail at 1:2+</span></td>
                 </tr>
                 <tr>
+                    <td>Smart Capital Sizer</td>
+                    <td><span class="tag tag-blue">70% Max Deploy / 30% Cash Reserve</span></td>
+                </tr>
+                <tr>
                     <td>Risk-Reward Payoff</td>
                     <td><span class="tag tag-blue">1:{{ current_rr }} Asymmetric Ratio</span></td>
                 </tr>

@@ -64,7 +64,7 @@ class AlertNotifier:
                 time.sleep(0.8)
         return False
 
-    def notify_entry_signal(self, symbol, option_type, strike, entry_price, sl_price, target_price, qty=25, reason="", sl_pts=None, target_pts=None):
+    def notify_entry_signal(self, symbol, option_type, strike, entry_price, sl_price, target_price, qty=25, reason="", sl_pts=None, target_pts=None, alloc_info=None):
         if sl_pts is None:
             sl_pts = round(entry_price - sl_price, 1)
         if target_pts is None:
@@ -97,6 +97,13 @@ class AlertNotifier:
 """
         print(terminal_alert)
 
+        alloc_line = ""
+        if alloc_info:
+            alloc_line = (
+                f"💰 *Invested:* `₹{alloc_info['invest_amount']:,.0f}` _({alloc_info['alloc_pct']:.1f}% of ₹{alloc_info['available_balance']:,.0f})_\n"
+                f"🏦 *Cash Reserve:* `₹{alloc_info['reserve_left']:,.0f}` _({alloc_info['note']})_\n"
+            )
+
         # 3. Telegram Message
         telegram_msg = (
             f"🔔 *NIFTY ALGO SIGNAL: BUY {option_type}*\n"
@@ -105,6 +112,7 @@ class AlertNotifier:
             f"🎯 *Strike:* `{symbol} {strike} {option_type}`\n"
             f"📦 *Quantity:* `{qty} ({lot_label})`\n"
             f"💵 *Est. Entry:* `₹{entry_price:.2f}`\n"
+            f"{alloc_line}"
             f"🛑 *Stop-Loss:* `₹{sl_price:.2f}` _(-{sl_pts:.1f} pts | Risk: ₹{risk_per_lot:.0f})_\n"
             f"🎯 *Target (1:2):* `₹{target_price:.2f}` _(+{target_pts:.1f} pts | Reward: ₹{reward_per_lot:.0f})_\n"
             f"⏳ *Theta Limit:* 75 Mins\n"

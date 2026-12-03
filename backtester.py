@@ -161,9 +161,18 @@ class OptionsBacktester:
                             entry_premium_with_slippage = base_entry_premium + self.config.SLIPPAGE_POINTS
                             
                             lot_qty = self.config.LOT_SIZE * self.config.MAX_LOTS
-                            required_margin = entry_premium_with_slippage * lot_qty
-                            
-                            if capital >= required_margin:
+                            alloc = self.pricing_engine.compute_capital_allocation(
+                                available_balance=capital,
+                                entry_price=entry_premium_with_slippage,
+                                target_qty=lot_qty,
+                                lot_step=self.config.LOT_SIZE,
+                                initial_capital=self.config.INITIAL_CAPITAL,
+                                today_realized_pnl=daily_loss_counter,
+                                max_daily_loss=self.config.MAX_DAILY_LOSS,
+                            )
+
+                            if alloc['approved_qty'] > 0:
+                                qty = alloc['approved_qty']
                                 sl_spot_dist = atr * 1.0
                                 tp_spot_dist = sl_spot_dist * self.config.RISK_REWARD_RATIO
 
@@ -182,7 +191,7 @@ class OptionsBacktester:
                                     'entry_spot': spot_price,
                                     'best_spot': spot_price,
                                     'entry_premium': round(entry_premium_with_slippage, 2),
-                                    'qty': lot_qty,
+                                    'qty': qty,
                                     'delta': self.config.ATM_DELTA,
                                     'sl_spot': round(sl_spot, 2),
                                     'target_spot': round(target_spot, 2),

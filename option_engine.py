@@ -126,3 +126,65 @@ class OptionPricingEngine:
 
         simulated_premium = max(0.50, entry_premium + premium_change)
         return simulated_premium
+
+    @staticmethod
+    def compute_capital_allocation(
+        available_balance,
+        entry_price,
+        target_qty=50,
+        lot_step=25,
+        initial_capital=15000.0,
+        today_realized_pnl=0.0,
+        max_daily_loss=1400.0,
+    ):
+        """
+        Capital-aware position sizer: decides how many lots to deploy vs keep in safe reserve.
+        Returns dict with approved_qty, invest_amount, reserve_left, alloc_pct, and note.
+        """
+        bal = max(0.0, float(available_balance))
+        prem = max(1.0, float(entry_price))
+        req_lots = max(1, int(round(int(target_qty) / lot_step)))
+
+        allowed_lots = req_lots
+        note = f"Full {req_lots} Lot{'s' if req_lots > 1 else ''} Approved"
+
+        # Drawdown Protection: step down by half when today's loss >= 60% of daily limit or equity < 80% base
+        if allowed_lots > 1 and (
+            today_realized_pnl <= -0.60 * abs(max_daily_loss)
+            or (initial_capital > 0 and bal < initial_capital * 0.80)
+        ):
+            allowed_lots = max(1, allowed_lots // 2)
+            note = f"Drawdown Shield: Reduced to {allowed_lots} Lot ({allowed_lots * lot_step} Qty)"
+
+        # Keep >= 30% cash buffer cleanly (fallback up to 85% only if 1 lot fits safely)
+        preferred_budget = bal * 0.70
+        hard_cap_budget = bal * 0.85
+
+        chosen_lots = 0
+        for lots in range(allowed_lots, 0, -1):
+            if prem * (lots * lot_step) <= preferred_budget:
+                chosen_lots = lots
+                if lots < req_lots and "Drawdown Shield" not in note:
+                    note = f"Capital Buffer: Sized Down to {lots} Lot ({lots * lot_step} Qty)"
+                break
+
+        if chosen_lots == 0 and prem * lot_step <= hard_cap_budget:
+            chosen_lots = 1
+            note = f"1 Lot Approved (Reserve >15%)"
+
+        approved_qty = chosen_lots * lot_step
+        invest_amount = round(approved_qty * prem, 2)
+        reserve_left = round(max(0.0, bal - invest_amount), 2)
+        alloc_pct = round((invest_amount / bal * 100.0), 1) if bal > 0 else 100.0
+
+        if approved_qty == 0:
+            note = f"Blocked: 1 Lot (₹{prem * lot_step:,.0f}) exceeds safe 85% budget of ₹{bal:,.0f}"
+
+        return {
+            "approved_qty": approved_qty,
+            "invest_amount": invest_amount,
+            "reserve_left": reserve_left,
+            "alloc_pct": alloc_pct,
+            "available_balance": round(bal, 2),
+            "note": note,
+        }
