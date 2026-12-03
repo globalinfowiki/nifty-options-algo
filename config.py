@@ -8,10 +8,10 @@ from dataclasses import dataclass
 @dataclass
 class TradingConfig:
     # Capital & Sizing
-    INITIAL_CAPITAL: float = 5000.0   # ₹5,000 Starting Capital
+    INITIAL_CAPITAL: float = 15000.0  # ₹15,000 Starting Capital
     INSTRUMENT: str = "NIFTY"         # 'NIFTY' or 'BANKNIFTY'
     LOT_SIZE: int = 25                # Nifty 50 Lot Size (25)
-    MAX_LOTS: int = 1                 # 1 Lot execution strictly
+    MAX_LOTS: int = 2                 # 2 Lots (50 Qty) calibrated for ₹15,000 capital
     MAX_PREMIUM_PRICE: float = 160.0  # Cap on option premium to ensure margin fits ₹5k (Leaves cash buffer)
     
     # Strategy Parameters (Multi-Timeframe + Volatility)
@@ -34,8 +34,8 @@ class TradingConfig:
     RUNNER_MODE_ENABLED: bool = True  # Ride 1:2+ trends using Ratchet Trailing SL
     RUNNER_LOCK_R: float = 1.95       # Minimum locked profit (R) once 1:2 hits
     RUNNER_TRAIL_R: float = 0.45      # Ratchet trail distance (R) behind peak spot
-    MAX_DAILY_LOSS: float = 700.0     # ₹700 Daily Max Loss Kill-Switch (allows 5 trades/day recovery)
-    MAX_TRADES_PER_DAY: int = 5       # V5 Standard: up to 5 high-conviction trades per day
+    MAX_DAILY_LOSS: float = 1400.0    # ₹1,400 Daily Max Loss Kill-Switch (~9.3% of ₹15,000)
+    MAX_TRADES_PER_DAY: int = 5       # V6 Standard: up to 5 high-conviction trades per day
     MAX_TRADE_DURATION_MINS: int = 75 # Theta protection exit
     
     # Intraday Timing Constraints (IST)

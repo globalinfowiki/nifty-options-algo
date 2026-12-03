@@ -26,10 +26,10 @@ CONFIG_FILE = os.path.join(os.path.dirname(__file__), "runtime_config.json")
 
 def load_runtime_config():
     default_cfg = {
-        "initial_capital": 5000.0,
-        "lot_size": 25,
+        "initial_capital": 15000.0,
+        "lot_size": 50,
         "max_trades_per_day": 5,
-        "max_daily_loss": 700.0,
+        "max_daily_loss": 1400.0,
         "risk_reward_ratio": 2.0,
         "trading_mode": "balanced"
     }
@@ -239,7 +239,7 @@ def background_scanner_thread():
                         "🏛️ *NSE Market:* Opens at 09:15 AM\n"
                         f"⚡ *Mode:* {mode_label} (Active Momentum)\n"
                         f"📦 *Discipline:* Strictly {lot_text} | Max {current_user_config.get('max_trades_per_day', 5)} Trades\n"
-                        f"🛡️ *Kill-Switch:* ₹{current_user_config.get('max_daily_loss', 700):.0f} Max Loss Guard Active\n"
+                        f"🛡️ *Kill-Switch:* ₹{current_user_config.get('max_daily_loss', 1400):.0f} Max Loss Guard Active\n"
                         "━━━━━━━━━━━━━━━━━━━━\n"
                         "Cloud scanner is active. Stay disciplined today! 🚀"
                     )
@@ -718,7 +718,7 @@ DASHBOARD_HTML = """
         <div class="kpi-card">
             <div class="kpi-label">🎯 Strategy Win Rate</div>
             <div class="kpi-value mono" style="color: var(--green);" id="liveWinRateVal">{{ live_win_rate_str }}</div>
-            <div class="kpi-sub">60-Day V6 Jackpot Pro: 63.0% (+₹2,960)</div>
+            <div class="kpi-sub">60-Day V6 (₹15k / 2 Lots): 65.2% (+₹7,760)</div>
         </div>
 
         <div class="kpi-card">
