@@ -58,61 +58,62 @@ class OptionsBacktester:
                 exit_price = 0.0
                 exit_reason = ""
 
-                # Evaluate Trailing SL & Target
-                if trade['type'] == 'CE':
-                    # Trail to Breakeven+ when trade reaches 1.4R (leaves room to hit 1:2 target)
-                    trail_trigger_level = trade['entry_spot'] + (trade['initial_risk_pts'] * 1.4)
-                    if spot_high >= trail_trigger_level and not trade['trailed_to_be']:
-                        trade['sl_spot'] = trade['entry_spot'] + (trade['initial_risk_pts'] * 0.5) # Lock +0.5R profit
-                        trade['trailed_to_be'] = True
+                # Evaluate Trailing SL, Jackpot Runner Trail & Target
+                runner_enabled = getattr(self.config, 'RUNNER_MODE_ENABLED', False)
+                lock_r = getattr(self.config, 'RUNNER_LOCK_R', 1.95)
+                trail_r = getattr(self.config, 'RUNNER_TRAIL_R', 0.45)
 
-                    if spot_low <= trade['sl_spot']:
-                        exit_triggered = True
-                        if trade['trailed_to_be']:
-                            gain_pts = (trade['sl_spot'] - trade['entry_spot']) * trade['delta']
-                            exit_price = trade['entry_premium'] + gain_pts
-                            exit_reason = "Trailed Stop (Profit Locked +0.5R)"
-                        else:
-                            loss_pts = (trade['entry_spot'] - trade['sl_spot']) * trade['delta']
-                            exit_price = max(0.5, trade['entry_premium'] - loss_pts)
-                            exit_reason = "Stop-Loss Hit"
-                    elif spot_high >= trade['target_spot']:
-                        exit_triggered = True
-                        gain_pts = (trade['target_spot'] - trade['entry_spot']) * trade['delta']
-                        exit_price = trade['entry_premium'] + gain_pts
-                        exit_reason = "Target Hit (1:2 R:R)"
-                else: # PE
-                    trail_trigger_level = trade['entry_spot'] - (trade['initial_risk_pts'] * 1.4)
-                    if spot_low <= trail_trigger_level and not trade['trailed_to_be']:
-                        trade['sl_spot'] = trade['entry_spot'] - (trade['initial_risk_pts'] * 0.5)
-                        trade['trailed_to_be'] = True
+                is_ce = (trade['type'] == 'CE')
+                sign = 1.0 if is_ce else -1.0
+                favorable_spot = spot_high if is_ce else spot_low
+                adverse_spot = spot_low if is_ce else spot_high
+                trade['best_spot'] = max(trade['best_spot'], favorable_spot) if is_ce else min(trade['best_spot'], favorable_spot)
 
-                    if spot_high >= trade['sl_spot']:
-                        exit_triggered = True
-                        if trade['trailed_to_be']:
-                            gain_pts = (trade['entry_spot'] - trade['sl_spot']) * trade['delta']
-                            exit_price = trade['entry_premium'] + gain_pts
-                            exit_reason = "Trailed Stop (Profit Locked +0.5R)"
-                        else:
-                            loss_pts = (trade['sl_spot'] - trade['entry_spot']) * trade['delta']
-                            exit_price = max(0.5, trade['entry_premium'] - loss_pts)
-                            exit_reason = "Stop-Loss Hit"
-                    elif spot_low <= trade['target_spot']:
-                        exit_triggered = True
-                        gain_pts = (trade['entry_spot'] - trade['target_spot']) * trade['delta']
-                        exit_price = trade['entry_premium'] + gain_pts
-                        exit_reason = "Target Hit (1:2 R:R)"
+                # Stage 1: +1.4R reached -> Lock +0.5R safe profit
+                trail_trigger_level = trade['entry_spot'] + sign * (trade['initial_risk_pts'] * 1.4)
+                if ((is_ce and spot_high >= trail_trigger_level) or (not is_ce and spot_low <= trail_trigger_level)) and not trade['trailed_to_be']:
+                    trade['sl_spot'] = trade['entry_spot'] + sign * (trade['initial_risk_pts'] * 0.5)
+                    trade['trailed_to_be'] = True
 
-                # Time stop (75 mins) or Intraday Squareoff at 15:10
+                # Stage 2: 1:2 reached -> Lock +1.95R and Ratchet Trail big trend
+                if runner_enabled:
+                    if (is_ce and spot_high >= trade['target_spot']) or (not is_ce and spot_low <= trade['target_spot']):
+                        trade['runner_active'] = True
+                    if trade.get('runner_active', False):
+                        lock_floor = trade['entry_spot'] + sign * (trade['initial_risk_pts'] * lock_r)
+                        ratchet_sl = trade['best_spot'] - sign * (trade['initial_risk_pts'] * trail_r)
+                        trade['sl_spot'] = max(trade['sl_spot'], lock_floor, ratchet_sl) if is_ce else min(trade['sl_spot'], lock_floor, ratchet_sl)
+
+                if (is_ce and adverse_spot <= trade['sl_spot']) or (not is_ce and adverse_spot >= trade['sl_spot']):
+                    exit_triggered = True
+                    move_pts = sign * (trade['sl_spot'] - trade['entry_spot']) * trade['delta']
+                    exit_price = max(0.5, trade['entry_premium'] + move_pts)
+                    if trade.get('runner_active', False):
+                        exit_reason = "Jackpot Runner Trail"
+                    elif trade['trailed_to_be']:
+                        exit_reason = "Trailed Stop (Profit Locked +0.5R)"
+                    else:
+                        exit_reason = "Stop-Loss Hit"
+                elif (not runner_enabled) and ((is_ce and spot_high >= trade['target_spot']) or (not is_ce and spot_low <= trade['target_spot'])):
+                    exit_triggered = True
+                    gain_pts = sign * (trade['target_spot'] - trade['entry_spot']) * trade['delta']
+                    exit_price = trade['entry_premium'] + gain_pts
+                    exit_reason = "Target Hit (1:2 R:R)"
+
+                # Time stop (75 mins, relaxed once Jackpot Runner locked profit) or Intraday Squareoff at 15:10
                 if not exit_triggered:
                     if bar_time_of_day >= squareoff_time:
                         exit_triggered = True
-                        exit_price = self.pricing_engine.simulate_option_trade_price(
-                            trade['entry_spot'], current_spot, trade['entry_premium'],
-                            option_type=trade['type'], delta=trade['delta'], minutes_in_trade=minutes_held
-                        )
+                        if trade.get('runner_active', False):
+                            move = sign * (current_spot - trade['entry_spot']) * trade['delta']
+                            exit_price = max(0.5, trade['entry_premium'] + move)
+                        else:
+                            exit_price = self.pricing_engine.simulate_option_trade_price(
+                                trade['entry_spot'], current_spot, trade['entry_premium'],
+                                option_type=trade['type'], delta=trade['delta'], minutes_in_trade=minutes_held
+                            )
                         exit_reason = "Intraday Square-off (15:10)"
-                    elif minutes_held >= self.config.MAX_TRADE_DURATION_MINS:
+                    elif (not trade.get('runner_active', False)) and minutes_held >= self.config.MAX_TRADE_DURATION_MINS:
                         exit_triggered = True
                         exit_price = self.pricing_engine.simulate_option_trade_price(
                             trade['entry_spot'], current_spot, trade['entry_premium'],
@@ -178,6 +179,7 @@ class OptionsBacktester:
                                     'type': trade_type,
                                     'strike': strike,
                                     'entry_spot': spot_price,
+                                    'best_spot': spot_price,
                                     'entry_premium': round(entry_premium_with_slippage, 2),
                                     'qty': lot_qty,
                                     'delta': self.config.ATM_DELTA,
@@ -185,6 +187,7 @@ class OptionsBacktester:
                                     'target_spot': round(target_spot, 2),
                                     'initial_risk_pts': sl_spot_dist,
                                     'trailed_to_be': False,
+                                    'runner_active': False,
                                     'bars_held': 0
                                 }
                                 daily_trade_count += 1

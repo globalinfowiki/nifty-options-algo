@@ -712,7 +712,7 @@ DASHBOARD_HTML = """
         <div class="kpi-card">
             <div class="kpi-label">🎯 Strategy Win Rate</div>
             <div class="kpi-value mono" style="color: var(--green);" id="liveWinRateVal">{{ live_win_rate_str }}</div>
-            <div class="kpi-sub">60-Day V5 Backtest: 63.4% WR (+₹2,043)</div>
+            <div class="kpi-sub">60-Day V6 Jackpot Pro: 63.0% (+₹2,960)</div>
         </div>
 
         <div class="kpi-card">
@@ -728,7 +728,7 @@ DASHBOARD_HTML = """
         <div class="panel">
             <div class="panel-header">
                 <div class="panel-title">🛡️ Institutional Strategy Filters</div>
-                <span class="tag tag-green">{{ current_mode.upper() }} V5 ACTIVE</span>
+                <span class="tag tag-green">{{ current_mode.upper() }} V6 PRO</span>
             </div>
             <table class="rules-table mono">
                 <tr>
@@ -736,8 +736,8 @@ DASHBOARD_HTML = """
                     <td><span class="tag tag-blue">KER &gt; {{ '0.22' if current_mode == 'balanced' else '0.38' }} (Chop Blocker)</span></td>
                 </tr>
                 <tr>
-                    <td>Toby Crabel 15m ORB + V5 ST</td>
-                    <td><span class="tag tag-purple">Breakout + Delayed ST Confirm</span></td>
+                    <td>Toby Crabel 15m ORB + V6</td>
+                    <td><span class="tag tag-purple">Breakout + ST + Liquidity Sweep</span></td>
                 </tr>
                 <tr>
                     <td>Alexander Elder 15m Anchor</td>
@@ -752,8 +752,8 @@ DASHBOARD_HTML = """
                     <td><span class="tag tag-purple">Auto Entry, Trail SL &amp; Exit</span></td>
                 </tr>
                 <tr>
-                    <td>Smart Trailing Stop</td>
-                    <td><span class="tag tag-green">+0.5R Locked + Telegram Alert</span></td>
+                    <td>Jackpot Runner Trailing SL</td>
+                    <td><span class="tag tag-green">+0.5R at 1.4R | +1.95R Trail at 1:2+</span></td>
                 </tr>
                 <tr>
                     <td>Risk-Reward Payoff</td>

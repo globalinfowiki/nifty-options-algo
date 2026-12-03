@@ -177,68 +177,78 @@ class LiveSignalScanner:
         entry_prem = float(trade["entry_premium"])
         risk_spot_pts = float(trade["initial_risk_pts"])
 
-        if trade["type"] == "CE":
-            trail_trigger = entry_spot + (risk_spot_pts * 1.4)
-            if spot_high >= trail_trigger and not trade.get("trailed_to_be", False):
-                trade["sl_spot"] = round(entry_spot + (risk_spot_pts * 0.5), 2)
-                trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
-                trade["trailed_to_be"] = True
-                self.log_activity("RISK", f"Trailing SL Locked (+0.5R) on {trade['strike']} CE", f"New SL: ₹{trade['sl_price']}", current_spot)
-                self.notifier.notify_trailing_sl_lock(
-                    symbol=self.config.INSTRUMENT,
-                    option_type="CE",
-                    strike=trade["strike"],
-                    entry_price=entry_prem,
-                    new_sl_price=trade["sl_price"],
-                    current_spot=current_spot
-                )
+        runner_enabled = getattr(self.config, "RUNNER_MODE_ENABLED", True)
+        lock_r = getattr(self.config, "RUNNER_LOCK_R", 1.95)
+        trail_r = getattr(self.config, "RUNNER_TRAIL_R", 0.45)
 
-            if spot_low <= trade["sl_spot"]:
-                exit_triggered = True
-                if trade.get("trailed_to_be"):
-                    gain_pts = (trade["sl_spot"] - entry_spot) * delta
-                    exit_price = entry_prem + gain_pts
-                    exit_reason = "Trailed Stop (Profit Locked +0.5R)"
-                else:
-                    loss_pts = (entry_spot - trade["sl_spot"]) * delta
-                    exit_price = max(0.5, entry_prem - loss_pts)
-                    exit_reason = "Stop-Loss Hit"
-            elif spot_high >= trade["target_spot"]:
-                exit_triggered = True
-                gain_pts = (trade["target_spot"] - entry_spot) * delta
-                exit_price = entry_prem + gain_pts
-                exit_reason = f"Target Hit (1:{self.config.RISK_REWARD_RATIO:g} R:R)"
-        else:
-            trail_trigger = entry_spot - (risk_spot_pts * 1.4)
-            if spot_low <= trail_trigger and not trade.get("trailed_to_be", False):
-                trade["sl_spot"] = round(entry_spot - (risk_spot_pts * 0.5), 2)
-                trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
-                trade["trailed_to_be"] = True
-                self.log_activity("RISK", f"Trailing SL Locked (+0.5R) on {trade['strike']} PE", f"New SL: ₹{trade['sl_price']}", current_spot)
-                self.notifier.notify_trailing_sl_lock(
-                    symbol=self.config.INSTRUMENT,
-                    option_type="PE",
-                    strike=trade["strike"],
-                    entry_price=entry_prem,
-                    new_sl_price=trade["sl_price"],
-                    current_spot=current_spot
-                )
+        is_ce = (trade["type"] == "CE")
+        sign = 1.0 if is_ce else -1.0
+        favorable_spot = spot_high if is_ce else spot_low
+        adverse_spot = spot_low if is_ce else spot_high
+        prev_best = float(trade.get("best_spot", entry_spot))
+        trade["best_spot"] = round(max(prev_best, favorable_spot) if is_ce else min(prev_best, favorable_spot), 2)
 
-            if spot_high >= trade["sl_spot"]:
-                exit_triggered = True
-                if trade.get("trailed_to_be"):
-                    gain_pts = (entry_spot - trade["sl_spot"]) * delta
-                    exit_price = entry_prem + gain_pts
-                    exit_reason = "Trailed Stop (Profit Locked +0.5R)"
-                else:
-                    loss_pts = (trade["sl_spot"] - entry_spot) * delta
-                    exit_price = max(0.5, entry_prem - loss_pts)
-                    exit_reason = "Stop-Loss Hit"
-            elif spot_low <= trade["target_spot"]:
-                exit_triggered = True
-                gain_pts = (entry_spot - trade["target_spot"]) * delta
-                exit_price = entry_prem + gain_pts
-                exit_reason = f"Target Hit (1:{self.config.RISK_REWARD_RATIO:g} R:R)"
+        # Stage 1: +1.4R -> Lock +0.5R Profit & Notify
+        trail_trigger = entry_spot + sign * (risk_spot_pts * 1.4)
+        if ((is_ce and spot_high >= trail_trigger) or (not is_ce and spot_low <= trail_trigger)) and not trade.get("trailed_to_be", False):
+            trade["sl_spot"] = round(entry_spot + sign * (risk_spot_pts * 0.5), 2)
+            trade["sl_price"] = round(entry_prem + (risk_spot_pts * 0.5 * delta), 2)
+            trade["trailed_to_be"] = True
+            self.log_activity("RISK", f"Trailing SL Locked (+0.5R) on {trade['strike']} {trade['type']}", f"New SL: ₹{trade['sl_price']}", current_spot)
+            self.notifier.notify_trailing_sl_lock(
+                symbol=self.config.INSTRUMENT,
+                option_type=trade["type"],
+                strike=trade["strike"],
+                entry_price=entry_prem,
+                new_sl_price=trade["sl_price"],
+                current_spot=current_spot
+            )
+
+        # Stage 2: 1:2 Hit -> Activate Jackpot Runner Mode (+1.95R Lock + 0.45R Ratchet Trail)
+        if runner_enabled:
+            target_hit = (spot_high >= trade["target_spot"]) if is_ce else (spot_low <= trade["target_spot"])
+            just_activated = False
+            if target_hit and not trade.get("runner_active", False):
+                trade["runner_active"] = True
+                just_activated = True
+
+            if trade.get("runner_active", False):
+                lock_floor = entry_spot + sign * (risk_spot_pts * lock_r)
+                ratchet_sl = float(trade["best_spot"]) - sign * (risk_spot_pts * trail_r)
+                new_sl_spot = max(trade["sl_spot"], lock_floor, ratchet_sl) if is_ce else min(trade["sl_spot"], lock_floor, ratchet_sl)
+                new_sl_spot = round(new_sl_spot, 2)
+                if new_sl_spot != trade["sl_spot"] or just_activated:
+                    trade["sl_spot"] = new_sl_spot
+                    locked_spot_move = sign * (new_sl_spot - entry_spot)
+                    trade["sl_price"] = round(max(0.5, entry_prem + (locked_spot_move * delta)), 2)
+
+                if just_activated:
+                    self.log_activity("RISK", f"Jackpot Runner Active (+{lock_r}R) on {trade['strike']} {trade['type']}", f"Trail SL: ₹{trade['sl_price']}", current_spot)
+                    self.notifier.notify_jackpot_runner_lock(
+                        symbol=self.config.INSTRUMENT,
+                        option_type=trade["type"],
+                        strike=trade["strike"],
+                        entry_price=entry_prem,
+                        new_sl_price=trade["sl_price"],
+                        current_spot=current_spot,
+                        lock_r=lock_r
+                    )
+
+        if (is_ce and adverse_spot <= trade["sl_spot"]) or (not is_ce and adverse_spot >= trade["sl_spot"]):
+            exit_triggered = True
+            gain_pts = sign * (trade["sl_spot"] - entry_spot) * delta
+            exit_price = max(0.5, entry_prem + gain_pts)
+            if trade.get("runner_active", False):
+                exit_reason = "Jackpot Runner Trail"
+            elif trade.get("trailed_to_be"):
+                exit_reason = "Trailed Stop (Profit Locked +0.5R)"
+            else:
+                exit_reason = "Stop-Loss Hit"
+        elif (not runner_enabled) and ((is_ce and spot_high >= trade["target_spot"]) or (not is_ce and spot_low <= trade["target_spot"])):
+            exit_triggered = True
+            gain_pts = sign * (trade["target_spot"] - entry_spot) * delta
+            exit_price = entry_prem + gain_pts
+            exit_reason = f"Target Hit (1:{self.config.RISK_REWARD_RATIO:g} R:R)"
 
         if not exit_triggered:
             # Square off at 15:10 IST or if bar date already passed entry date (e.g., server restarted next day)
@@ -246,12 +256,15 @@ class LiveSignalScanner:
             candle_date_str = str(candle_time)[:10]
             if candle_date_str > entry_date_str or bar_tod >= dtime(15, 10):
                 exit_triggered = True
-                exit_price = self.pricing.simulate_option_trade_price(
-                    entry_spot, current_spot, entry_prem,
-                    option_type=trade["type"], delta=delta, minutes_in_trade=minutes_held
-                )
+                if trade.get("runner_active", False):
+                    exit_price = max(0.5, entry_prem + sign * (current_spot - entry_spot) * delta)
+                else:
+                    exit_price = self.pricing.simulate_option_trade_price(
+                        entry_spot, current_spot, entry_prem,
+                        option_type=trade["type"], delta=delta, minutes_in_trade=minutes_held
+                    )
                 exit_reason = "Intraday Square-off (15:10)"
-            elif minutes_held >= self.config.MAX_TRADE_DURATION_MINS:
+            elif (not trade.get("runner_active", False)) and minutes_held >= self.config.MAX_TRADE_DURATION_MINS:
                 exit_triggered = True
                 exit_price = self.pricing.simulate_option_trade_price(
                     entry_spot, current_spot, entry_prem,
@@ -471,6 +484,7 @@ class LiveSignalScanner:
                 "qty": int(self.config.LOT_SIZE),
                 "delta": delta,
                 "entry_spot": round(spot_price, 2),
+                "best_spot": round(spot_price, 2),
                 "entry_premium": entry_price,
                 "sl_spot": sl_spot,
                 "target_spot": target_spot,
@@ -478,6 +492,7 @@ class LiveSignalScanner:
                 "target_price": target_price,
                 "initial_risk_pts": risk_spot_pts,
                 "trailed_to_be": False,
+                "runner_active": False,
                 "bars_held": 0,
                 "current_ltp": entry_price,
                 "unrealized_pnl": 0.0,

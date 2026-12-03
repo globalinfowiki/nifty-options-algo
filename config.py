@@ -29,8 +29,11 @@ class TradingConfig:
     KER_THRESHOLD: float = 0.22       # 0.22 for balanced, 0.38 for sniper
     
     # Risk Management & Kill-Switch for ₹5,000 Capital
-    RISK_REWARD_RATIO: float = 2.0    # 1:2 R:R strictly
+    RISK_REWARD_RATIO: float = 2.0    # 1:2 Trigger for Jackpot Runner Mode
     TRAIL_TO_BREAKEVEN_AT_1R: bool = True
+    RUNNER_MODE_ENABLED: bool = True  # Ride 1:2+ trends using Ratchet Trailing SL
+    RUNNER_LOCK_R: float = 1.95       # Minimum locked profit (R) once 1:2 hits
+    RUNNER_TRAIL_R: float = 0.45      # Ratchet trail distance (R) behind peak spot
     MAX_DAILY_LOSS: float = 700.0     # ₹700 Daily Max Loss Kill-Switch (allows 5 trades/day recovery)
     MAX_TRADES_PER_DAY: int = 5       # V5 Standard: up to 5 high-conviction trades per day
     MAX_TRADE_DURATION_MINS: int = 75 # Theta protection exit

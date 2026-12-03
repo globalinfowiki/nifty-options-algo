@@ -1,5 +1,19 @@
 [
   {
+    "time_ist": "03-Dec 08:32:34 PM",
+    "category": "FILTER",
+    "title": "5m Candle 15:25 Scanned \u2014 Filtered: Low Momentum KER 0.03 <= 0.22, SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.03 | ORB: 25723.2 - 25819.85",
+    "spot": 25613.65
+  },
+  {
+    "time_ist": "03-Dec 08:32:33 PM",
+    "category": "SYSTEM",
+    "title": "Cloud Scanner Started (24/7 Render Worker)",
+    "detail": "Mode: BALANCED | Qty: 25",
+    "spot": null
+  },
+  {
     "time_ist": "03-Dec 03:35:27 PM",
     "category": "TELEGRAM",
     "title": "Sent Daily Market Wrap Alert (03:35 PM)",
@@ -334,19 +348,5 @@
     "title": "5m Candle 11:35 Scanned \u2014 Filtered: Low Momentum KER 0.11 <= 0.22",
     "detail": "15m: BEARISH | KER: 0.11 | ORB: 25723.2 - 25819.85",
     "spot": 25591.2
-  },
-  {
-    "time_ist": "03-Dec 11:35:10 AM",
-    "category": "FILTER",
-    "title": "5m Candle 11:30 Scanned \u2014 Filtered: SuperTrend Green",
-    "detail": "15m: BEARISH | KER: 0.29 | ORB: 25723.2 - 25819.85",
-    "spot": 25616.85
-  },
-  {
-    "time_ist": "03-Dec 11:30:07 AM",
-    "category": "FILTER",
-    "title": "5m Candle 11:25 Scanned \u2014 Filtered: SuperTrend Green",
-    "detail": "15m: BEARISH | KER: 0.40 | ORB: 25723.2 - 25819.85",
-    "spot": 25638.7
   }
 ]

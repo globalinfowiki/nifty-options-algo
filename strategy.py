@@ -161,13 +161,17 @@ class MomentumOptionStrategy:
             # V5 Upgrade: Delayed SuperTrend Confirmation when price already broke ORB earlier
             ce_st_confirm = (df['Close'] > df['ORB_High']) & (df['SuperTrend_Direction'] == 1) & (df['SuperTrend_Direction'].shift(1) == -1)
             ce_pullback = (df['Close'] > df['ORB_High']) & (df['SuperTrend_Direction'] == 1) & (df['EMA_Fast'] > df['EMA_Slow']) & (df['EMA_Fast'].shift(1) <= df['EMA_Slow'].shift(1))
-            ce_entry = ce_breakout | ce_st_confirm | ce_pullback
+            # V6 Upgrade: Institutional Liquidity Sweep Re-Entry after stop-hunt wick to EMA_Slow
+            ce_sweep = (df['Close'] > df['ORB_High']) & (df['Low'] <= df['EMA_Slow']) & (df['Close'] > df['EMA_Fast']) & (df['Close'] > df['Open'])
+            ce_entry = ce_breakout | ce_st_confirm | ce_pullback | ce_sweep
 
             pe_breakdown = (df['Close'] < df['ORB_Low']) & (df['Close'].shift(1) >= df['ORB_Low'])
             # V5 Upgrade: Delayed SuperTrend Confirmation when price already broke ORB earlier
             pe_st_confirm = (df['Close'] < df['ORB_Low']) & (df['SuperTrend_Direction'] == -1) & (df['SuperTrend_Direction'].shift(1) == 1)
             pe_pullback = (df['Close'] < df['ORB_Low']) & (df['SuperTrend_Direction'] == -1) & (df['EMA_Fast'] < df['EMA_Slow']) & (df['EMA_Fast'].shift(1) >= df['EMA_Slow'].shift(1))
-            pe_entry = pe_breakdown | pe_st_confirm | pe_pullback
+            # V6 Upgrade: Institutional Liquidity Sweep Re-Entry after stop-hunt wick to EMA_Slow
+            pe_sweep = (df['Close'] < df['ORB_Low']) & (df['High'] >= df['EMA_Slow']) & (df['Close'] < df['EMA_Fast']) & (df['Close'] < df['Open'])
+            pe_entry = pe_breakdown | pe_st_confirm | pe_pullback | pe_sweep
 
         # Combined Strategy Logic
         ce_filter = (df['Trend_15M'] == 1) & (df['SuperTrend_Direction'] == 1) & (df['KER'] > ker_threshold) & normal_gap & expiry_theta_filter & valid_time

@@ -121,6 +121,24 @@ class AlertNotifier:
         )
         self.send_telegram_message(telegram_msg)
 
+    def notify_jackpot_runner_lock(self, symbol, option_type, strike, entry_price, new_sl_price, current_spot, lock_r=1.95):
+        """Sends a high-priority Telegram alert when 1:2 hits and Jackpot Runner Trail locks +1.95R profit."""
+        now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")
+        locked_pts = round(new_sl_price - entry_price, 1)
+        print(f"[Telegram] Jackpot Runner Active (+{lock_r}R): {symbol} {strike} {option_type} SL Locked ₹{new_sl_price:.2f}")
+        telegram_msg = (
+            f"🚀 *JACKPOT RUNNER ACTIVE (+{lock_r:g}R LOCKED!)*\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"🎯 *Contract:* `{symbol} {strike} {option_type}`\n"
+            f"📍 *Nifty Spot:* `{current_spot:,.2f}`\n"
+            f"💵 *Entry Price:* `₹{entry_price:.2f}`\n"
+            f"🔒 *Locked SL Floor:* `₹{new_sl_price:.2f}` _(+{locked_pts:.1f} pts Guaranteed!)_\n"
+            f"💡 *Big-Player Action:* 1:2 Target HIT! Groww me exit mat karo — SL ko *₹{new_sl_price:.0f}* par set karke bada move (`1:3 / 1:5+`) ride karo!\n"
+            f"━━━━━━━━━━━━━━━━━━━━\n"
+            f"⏰ _{now_str}_"
+        )
+        self.send_telegram_message(telegram_msg)
+
     def notify_exit_signal(self, symbol, option_type, strike, exit_price, pnl, exit_reason="", trades_today=1, max_trades=5):
         now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")
         emoji = "🎯 TARGET HIT!" if pnl > 0 else "🛑 STOP-LOSS EXIT"
