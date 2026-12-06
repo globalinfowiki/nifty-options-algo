@@ -134,6 +134,8 @@ def get_live_dashboard_snapshot():
     account_val = round(initial_cap + net_profit, 2)
     roi_pct = round((net_profit / initial_cap) * 100.0, 2) if initial_cap > 0 else 0.0
     win_rate = round((wins / len(paper_trades)) * 100.0, 1) if paper_trades else None
+    max_trade_budget = round(max(0.0, account_val) * 0.70, 2)
+    cash_reserve = round(max(0.0, account_val) - max_trade_budget, 2)
 
     activity_feed = persistence.get_list("activity_log")[:25]
     signal_logs = list(reversed(persistence.get_list("live_trade_journal", legacy_csv="live_trade_journal.csv")))
@@ -149,6 +151,8 @@ def get_live_dashboard_snapshot():
         "unrealized_pnl": round(unrealized_pnl, 2),
         "net_profit": net_profit,
         "account_val": account_val,
+        "max_trade_budget": max_trade_budget,
+        "cash_reserve": cash_reserve,
         "total_costs": round(total_costs, 2),
         "total_executed": len(paper_trades),
         "roi_pct": roi_pct,
@@ -697,8 +701,8 @@ DASHBOARD_HTML = """
             <div class="kpi-sub" id="liveQtySub">Target {{ current_qty }} Qty Strictly</div>
         </div>
 
-        <div class="kpi-card" style="border-color: {{ 'rgba(16, 185, 129, 0.4)' if net_profit >= 0 else 'rgba(239, 68, 68, 0.4)' }}; background: {{ 'rgba(16, 185, 129, 0.05)' if net_profit >= 0 else 'rgba(239, 68, 68, 0.05)' }};">
-            <div class="kpi-label" style="color: {{ 'var(--green)' if net_profit >= 0 else 'var(--red)' }};">📈 Net Paper Profit (Live)</div>
+        <div class="kpi-card" id="netProfitCard" style="border-color: {{ 'rgba(16, 185, 129, 0.4)' if net_profit >= 0 else 'rgba(239, 68, 68, 0.4)' }}; background: {{ 'rgba(16, 185, 129, 0.05)' if net_profit >= 0 else 'rgba(239, 68, 68, 0.05)' }};">
+            <div class="kpi-label" id="netProfitLabel" style="color: {{ 'var(--green)' if net_profit >= 0 else 'var(--red)' }};">📈 Net Paper Profit (Live)</div>
             <div class="kpi-value mono" style="color: {{ 'var(--green)' if net_profit >= 0 else 'var(--red)' }};" id="liveNetProfit">₹{{ net_profit_str }}</div>
             <div class="kpi-sub" id="liveRoiSub" style="color: {{ 'var(--green)' if net_profit >= 0 else 'var(--red)' }}; font-weight: 600;">{{ roi_pct }}% ({{ total_executed }} Closed Trades)</div>
         </div>
@@ -706,7 +710,7 @@ DASHBOARD_HTML = """
         <div class="kpi-card">
             <div class="kpi-label">🏦 Total Paper Balance</div>
             <div class="kpi-value mono" style="color: #38bdf8;" id="liveAccountVal">₹{{ account_val_str }}</div>
-            <div class="kpi-sub">Virtual Paper OMS Active</div>
+            <div class="kpi-sub" id="liveBudgetSub">Next Max Budget (70%): ₹{{ max_budget_str }}</div>
         </div>
 
         <div class="kpi-card">
@@ -718,7 +722,7 @@ DASHBOARD_HTML = """
         <div class="kpi-card">
             <div class="kpi-label">🎯 Strategy Win Rate</div>
             <div class="kpi-value mono" style="color: var(--green);" id="liveWinRateVal">{{ live_win_rate_str }}</div>
-            <div class="kpi-sub">60-Day V6 (₹15k / 2 Lots): 65.2% (+₹7,760)</div>
+            <div class="kpi-sub">60-Day V6.1 (₹15k / Smart): 63.8% (+₹7,773)</div>
         </div>
 
         <div class="kpi-card">
@@ -801,13 +805,15 @@ DASHBOARD_HTML = """
                     </div>
                 </div>
 
-                {% if active_trade %}
-                <div class="signal-box" style="margin-bottom: 12px; border-color: #3b82f6; background: rgba(59, 130, 246, 0.08);" id="activeTradeBox">
-                    <p class="mono" style="font-size: 12px; color: #93c5fd;">
-                        📌 <strong>OPEN PAPER TRADE:</strong> NIFTY {{ active_trade.strike }} {{ active_trade.type }} | Qty: {{ active_trade.qty }} | Entry: ₹{{ active_trade.entry_premium }} | Live Est: ₹{{ active_trade.current_ltp }} | SL: ₹{{ active_trade.sl_price }} | Target: ₹{{ active_trade.target_price }} | Unr. P&amp;L: <strong>₹{{ active_trade.unrealized_pnl }}</strong>
-                    </p>
+                <div id="activeTradeBannerWrap" style="{{ '' if active_trade else 'display: none;' }}">
+                    <div class="signal-box" style="margin-bottom: 12px; border-color: #3b82f6; background: rgba(59, 130, 246, 0.08);" id="activeTradeBox">
+                        <p class="mono" id="activeTradeBannerText" style="font-size: 12px; color: #93c5fd;">
+                            {% if active_trade %}
+                            📌 <strong>OPEN PAPER TRADE:</strong> NIFTY {{ active_trade.strike }} {{ active_trade.type }} | Qty: {{ active_trade.qty }} | Entry: ₹{{ active_trade.entry_premium }} | Live Est: ₹{{ active_trade.current_ltp }} | SL: ₹{{ active_trade.sl_price }} | Target: ₹{{ active_trade.target_price }} | Unr. P&amp;L: <strong>₹{{ active_trade.unrealized_pnl }}</strong>
+                            {% endif %}
+                        </p>
+                    </div>
                 </div>
-                {% endif %}
 
                 <div class="signal-box">
                     <p class="signal-idle" id="signalStatusDesc">
@@ -926,11 +932,22 @@ DASHBOARD_HTML = """
         </div>
     </div>
 
+    <!-- LIVE PAPER EQUITY CURVE -->
+    <div class="panel" style="margin-bottom: 24px;">
+        <div class="panel-header">
+            <div class="panel-title">📈 Live Paper Equity Curve (Realized Balance Progression)</div>
+            <span class="mono" id="equityChartMeta" style="font-size: 12px; color: var(--text-secondary);">Start ₹{{ current_capital }} → Live ₹{{ account_val_str }}</span>
+        </div>
+        <div id="equityChartContainer" style="width: 100%; overflow-x: auto;">
+            <svg id="equityChartSvg" viewBox="0 0 800 175" style="width: 100%; height: 175px; display: block;"></svg>
+        </div>
+    </div>
+
     <!-- LIVE PAPER TRADING BOOK -->
     <div class="panel" style="margin-bottom: 24px;">
         <div class="panel-header">
             <div class="panel-title">📝 Live Paper Trading Book (Virtual OMS)</div>
-            <span class="mono" style="font-size: 12px; color: var(--accent);">{{ total_executed }} Executed | Unr P&amp;L: ₹{{ unrealized_pnl_str }}</span>
+            <span class="mono" id="paperBookSummary" style="font-size: 12px; color: var(--accent);">{{ total_executed }} Executed | Unr P&amp;L: ₹{{ unrealized_pnl_str }}</span>
         </div>
         <div class="table-responsive">
             <table class="trades-table mono">
@@ -1111,6 +1128,7 @@ DASHBOARD_HTML = """
             const res = await fetch('/api/scan');
             const data = await res.json();
             showToast(`Scan complete: ${data.message}`);
+            await refreshStatus();
         } catch(e) {
             showToast("Scan finished.");
         }
@@ -1186,12 +1204,32 @@ DASHBOARD_HTML = """
                 document.getElementById('lastScanVal').innerText = data.last_scan_ist;
             }
             if (data.net_profit !== undefined && document.getElementById('liveNetProfit')) {
-                const pnlColor = data.net_profit >= 0 ? 'var(--green)' : 'var(--red)';
+                const isPos = Number(data.net_profit) >= 0;
+                const pnlColor = isPos ? 'var(--green)' : 'var(--red)';
                 document.getElementById('liveNetProfit').innerText = `₹${Number(data.net_profit).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
                 document.getElementById('liveNetProfit').style.color = pnlColor;
+                if (document.getElementById('netProfitLabel')) document.getElementById('netProfitLabel').style.color = pnlColor;
+                if (document.getElementById('netProfitCard')) {
+                    document.getElementById('netProfitCard').style.borderColor = isPos ? 'rgba(16, 185, 129, 0.4)' : 'rgba(239, 68, 68, 0.4)';
+                    document.getElementById('netProfitCard').style.background = isPos ? 'rgba(16, 185, 129, 0.05)' : 'rgba(239, 68, 68, 0.05)';
+                }
+            }
+            if (data.roi_pct !== undefined && data.total_executed !== undefined && document.getElementById('liveRoiSub')) {
+                const pnlColor = Number(data.net_profit || 0) >= 0 ? 'var(--green)' : 'var(--red)';
+                document.getElementById('liveRoiSub').innerText = `${data.roi_pct}% (${data.total_executed} Closed Trades)`;
+                document.getElementById('liveRoiSub').style.color = pnlColor;
+            }
+            if (data.total_executed !== undefined && document.getElementById('liveExecutedSub')) {
+                document.getElementById('liveExecutedSub').innerText = `${data.total_executed} trades executed`;
+            }
+            if (document.getElementById('liveWinRateVal')) {
+                document.getElementById('liveWinRateVal').innerText = (data.win_rate_live !== null && data.win_rate_live !== undefined) ? `${data.win_rate_live}%` : '--%';
             }
             if (data.account_val !== undefined && document.getElementById('liveAccountVal')) {
                 document.getElementById('liveAccountVal').innerText = `₹${Number(data.account_val).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            }
+            if (data.max_trade_budget !== undefined && document.getElementById('liveBudgetSub')) {
+                document.getElementById('liveBudgetSub').innerText = `Next Max Budget (70%): ₹${Number(data.max_trade_budget).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
             }
             if (data.total_costs !== undefined && document.getElementById('liveBrokerageVal')) {
                 document.getElementById('liveBrokerageVal').innerText = `₹${Number(data.total_costs).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
@@ -1232,8 +1270,14 @@ DASHBOARD_HTML = """
             const paperBody = document.getElementById('paperTradesBody');
             if (paperBody) {
                 const rows = [];
+                const activeWrap = document.getElementById('activeTradeBannerWrap');
+                const activeText = document.getElementById('activeTradeBannerText');
                 if (jData.active_trade) {
                     const a = jData.active_trade;
+                    if (activeWrap && activeText) {
+                        activeWrap.style.display = '';
+                        activeText.innerHTML = `📌 <strong>OPEN PAPER TRADE:</strong> NIFTY ${a.strike} ${a.type} | Qty: ${a.qty} | Entry: ₹${a.entry_premium} | Live Est: ₹${a.current_ltp} | SL: ₹${a.sl_price} | Target: ₹${a.target_price} | Unr. P&amp;L: <strong>₹${Number(a.unrealized_pnl || 0).toFixed(2)}</strong>`;
+                    }
                     rows.push([
                         a.entry_time || '',
                         `NIFTY ${a.strike} ${a.type}`,
@@ -1243,6 +1287,12 @@ DASHBOARD_HTML = """
                         `₹${Number(a.unrealized_pnl || 0).toFixed(2)}`,
                         `OPEN (SL ₹${a.sl_price} / TGT ₹${a.target_price})`
                     ]);
+                } else if (activeWrap) {
+                    activeWrap.style.display = 'none';
+                }
+                if (document.getElementById('paperBookSummary') && Array.isArray(jData.paper_trades)) {
+                    const unr = Number(jData.unrealized_pnl || 0).toLocaleString('en-IN', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+                    document.getElementById('paperBookSummary').innerText = `${jData.paper_trades.length} Executed | Unr P&L: ₹${unr}`;
                 }
                 if (Array.isArray(jData.paper_trades)) {
                     jData.paper_trades.forEach(t => {
@@ -1270,6 +1320,11 @@ DASHBOARD_HTML = """
                         paperBody.appendChild(tr);
                     });
                 }
+                renderEquityChart(
+                    Number(jData.initial_capital || {{ raw_capital }}),
+                    jData.paper_trades || [],
+                    jData.active_trade || null
+                );
             }
             const sigBody = document.getElementById('signalLogsBody');
             if (sigBody && Array.isArray(jData.trades) && jData.trades.length > 0) {
@@ -1318,6 +1373,65 @@ DASHBOARD_HTML = """
         }
         input.value = '';
     }
+    function renderEquityChart(startCap, paperTradesRev, activeTrade) {
+        const svg = document.getElementById('equityChartSvg');
+        const meta = document.getElementById('equityChartMeta');
+        if (!svg) return;
+        const chronological = [...paperTradesRev].reverse();
+        const points = [{ label: 'Start', val: startCap }];
+        let running = startCap;
+        chronological.forEach((t, i) => {
+            running += Number(t.net_pnl || 0);
+            const dt = String(t.entry_time || '').slice(5, 16) || `#${i + 1}`;
+            points.push({ label: dt, val: Math.round(running * 100) / 100 });
+        });
+        if (activeTrade) {
+            running += Number(activeTrade.unrealized_pnl || 0);
+            points.push({ label: 'Live Open', val: Math.round(running * 100) / 100 });
+        }
+        const W = 800, H = 175, padL = 64, padR = 24, padT = 20, padB = 28;
+        const vals = points.map(p => p.val).concat([startCap]);
+        let minV = Math.min(...vals), maxV = Math.max(...vals);
+        if (maxV - minV < 100) { minV -= 50; maxV += 50; }
+        const padSpan = (maxV - minV) * 0.12;
+        minV -= padSpan; maxV += padSpan;
+        const xStep = points.length > 1 ? (W - padL - padR) / (points.length - 1) : 0;
+        const toX = idx => points.length === 1 ? (padL + (W - padL - padR) / 2) : (padL + idx * xStep);
+        const toY = v => padT + ((maxV - v) / (maxV - minV)) * (H - padT - padB);
+
+        const baseLineY = toY(startCap).toFixed(1);
+        const coords = points.map((p, idx) => `${toX(idx).toFixed(1)},${toY(p.val).toFixed(1)}`);
+        const latestVal = points[points.length - 1].val;
+        const isUp = latestVal >= startCap;
+        const strokeColor = isUp ? '#10b981' : '#ef4444';
+        const fillColor = isUp ? 'rgba(16,185,129,0.14)' : 'rgba(239,68,68,0.14)';
+
+        const polyPts = coords.join(' ');
+        const areaPts = `${toX(0).toFixed(1)},${(H - padB)} ${polyPts} ${toX(points.length - 1).toFixed(1)},${(H - padB)}`;
+        let dotsHtml = '';
+        points.forEach((p, idx) => {
+            const x = toX(idx).toFixed(1), y = toY(p.val).toFixed(1);
+            const c = p.val >= startCap ? '#10b981' : '#ef4444';
+            dotsHtml += `<circle cx="${x}" cy="${y}" r="4.5" fill="${c}" stroke="#0f172a" stroke-width="1.5"><title>${p.label}: ₹${p.val.toLocaleString('en-IN')}</title></circle>`;
+            dotsHtml += `<text x="${x}" y="${(H - 8)}" fill="#64748b" font-size="10" text-anchor="middle" font-family="JetBrains Mono, monospace">${p.label}</text>`;
+        });
+
+        svg.innerHTML = `
+            <line x1="${padL}" y1="${baseLineY}" x2="${W - padR}" y2="${baseLineY}" stroke="#334155" stroke-dasharray="4,4" stroke-width="1"/>
+            <text x="${padL - 8}" y="${Number(baseLineY) + 3}" fill="#64748b" font-size="10" text-anchor="end" font-family="JetBrains Mono, monospace">₹${Math.round(startCap).toLocaleString('en-IN')}</text>
+            <text x="${padL - 8}" y="${padT + 4}" fill="#94a3b8" font-size="10" text-anchor="end" font-family="JetBrains Mono, monospace">₹${Math.round(maxV).toLocaleString('en-IN')}</text>
+            <text x="${padL - 8}" y="${H - padB}" fill="#94a3b8" font-size="10" text-anchor="end" font-family="JetBrains Mono, monospace">₹${Math.round(minV).toLocaleString('en-IN')}</text>
+            <polygon points="${areaPts}" fill="${fillColor}"/>
+            <polyline fill="none" stroke="${strokeColor}" stroke-width="2.5" stroke-linejoin="round" points="${polyPts}"/>
+            ${dotsHtml}
+        `;
+        if (meta) {
+            meta.innerText = `Start ₹${startCap.toLocaleString('en-IN', {minimumFractionDigits: 2})} → Live ₹${latestVal.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
+            meta.style.color = strokeColor;
+        }
+    }
+
+    renderEquityChart({{ raw_capital }}, {{ paper_trades | tojson }}, {{ active_trade | tojson }});
     setInterval(refreshStatus, 8000);
 </script>
 
@@ -1359,6 +1473,7 @@ def index():
         net_profit_str=f"{snap['net_profit']:,.2f}",
         unrealized_pnl_str=f"{snap['unrealized_pnl']:,.2f}",
         account_val_str=f"{snap['account_val']:,.2f}",
+        max_budget_str=f"{snap['max_trade_budget']:,.2f}",
         total_costs_str=f"{snap['total_costs']:,.2f}",
         total_executed=snap["total_executed"],
         roi_pct=snap["roi_pct"],
@@ -1385,10 +1500,14 @@ def health():
         "last_scan_ist": st.get("last_scan_ist"),
         "is_market_open": st["is_market_open"],
         "net_profit": snap["net_profit"],
+        "unrealized_pnl": snap["unrealized_pnl"],
         "account_val": snap["account_val"],
+        "max_trade_budget": snap["max_trade_budget"],
+        "cash_reserve": snap["cash_reserve"],
         "total_costs": snap["total_costs"],
         "total_executed": snap["total_executed"],
         "roi_pct": snap["roi_pct"],
+        "win_rate_live": snap["win_rate_live"],
         "has_active_trade": snap["active_trade"] is not None
     }), 200
 
@@ -1446,12 +1565,16 @@ def api_scan():
 @app.route("/test-alert")
 def test_alert():
     try:
+        cfg = load_runtime_config()
+        lots = max(1, int(cfg.get("lot_size", 50)) // 25)
+        lot_text = f"{lots} Lot" if lots == 1 else f"{lots} Lots"
         notifier = AlertNotifier()
         success = notifier.send_telegram_message(
-            "🔔 *RENDER CLOUD SERVER ACTIVE!*\n\n"
+            "🔔 *RENDER CLOUD SERVER ACTIVE (V6.1 PRO)!*\n\n"
             "Nifty Options Algo Scanner is running 24/7 on Render.\n"
-            "Live market scans will execute automatically from 09:15 to 15:30 IST.\n\n"
-            "Target Capital: ₹5,000 (1 Lot Nifty Strictly)"
+            "Live market scans execute automatically from 09:15 to 15:30 IST.\n\n"
+            f"💰 *Capital:* ₹{float(cfg['initial_capital']):,.2f} ({cfg['lot_size']} Qty / {lot_text})\n"
+            f"🛡️ *Risk Guard:* Max {cfg['max_trades_per_day']} Trades/Day | ₹{float(cfg['max_daily_loss']):,.0f} Daily Loss"
         )
         if success:
             return "OK", 200
@@ -1474,6 +1597,8 @@ def api_journal():
         "active_trade": snap["active_trade"],
         "activity_feed": snap["activity_feed"],
         "net_profit": snap["net_profit"],
+        "unrealized_pnl": snap["unrealized_pnl"],
+        "initial_capital": snap["cfg"]["initial_capital"],
         "account_val": snap["account_val"],
         "total_costs": snap["total_costs"],
         "recent_scans": recent_scans
