@@ -766,6 +766,10 @@ DASHBOARD_HTML = """
                     <td><span class="tag tag-blue">70% Max Deploy / 30% Cash Reserve</span></td>
                 </tr>
                 <tr>
+                    <td>Anti-Spike Exhaustion Shield</td>
+                    <td><span class="tag tag-purple">Blocks Freak Candles &gt; 3.0x ATR</span></td>
+                </tr>
+                <tr>
                     <td>Risk-Reward Payoff</td>
                     <td><span class="tag tag-blue">1:{{ current_rr }} Asymmetric Ratio</span></td>
                 </tr>
@@ -1143,13 +1147,12 @@ DASHBOARD_HTML = """
             if (data.success) {
                 showToast("✅ Settings applied live!");
                 document.getElementById('liveCapitalVal').innerText = `₹${capital.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
-                document.getElementById('liveAccountVal').innerText = `₹${capital.toLocaleString('en-IN', {minimumFractionDigits: 2})}`;
                 document.getElementById('liveQtySub').innerText = `Target ${qty} Qty Strictly`;
                 document.getElementById('liveKillSwitchSub').innerText = `₹${loss} Daily Max Loss Kill-Switch`;
-                document.getElementById('todayTradesVal').innerText = `0 / ${trades} Trades`;
                 if (document.getElementById('modeText')) {
                     document.getElementById('modeText').innerText = mode.toUpperCase();
                 }
+                refreshStatus();
             } else {
                 showToast(`❌ Error: ${data.error}`);
             }

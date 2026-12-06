@@ -49,7 +49,9 @@ class LiveSignalScanner:
         self.state_path = os.path.join(self.data_dir, "scanner_state.json")
         self.activity_path = os.path.join(self.data_dir, "activity_log.json")
 
+        saved_state = persistence.get_json("scanner_state")
         self.last_scanned_candle = None
+        self.last_scanned_candle_str = str(saved_state.get("last_candle_time", "")) if isinstance(saved_state, dict) else ""
         self._consecutive_empty_scans = 0
         self._last_feed_alert_at = None
         self._last_blocked_signal_candle = None
@@ -95,6 +97,10 @@ class LiveSignalScanner:
         mode = getattr(self.config, "TRADING_MODE", "balanced").lower()
         ker_req = 0.38 if mode == "sniper" else getattr(self.config, "KER_THRESHOLD", 0.22)
         st_dir = int(eval_candle.get("SuperTrend_Direction", 0))
+        bar_range = float(eval_candle.get("High", spot_price)) - float(eval_candle.get("Low", spot_price))
+        bar_atr = float(eval_candle.get("ATR", 25.0))
+        if bar_atr > 0 and bar_range > (bar_atr * 3.0):
+            blockers.append(f"Anti-Spike Guard (Bar {bar_range:.1f} > 3x ATR)")
         if ker <= ker_req:
             blockers.append(f"Low Momentum KER {ker:.2f} <= {ker_req}")
         if spot_price > orb_high:
@@ -372,6 +378,7 @@ class LiveSignalScanner:
             "orb_low": scan_res["orb_low"],
             "today_trades": self.today_trades_done,
             "is_market_open": market_open,
+            "last_candle_time": scan_res.get("candle_time", self.last_scanned_candle_str),
             "updated_at_ist": now_ist.isoformat()
         }
         persistence.set_json("scanner_state", state)
@@ -432,11 +439,13 @@ class LiveSignalScanner:
             "trade": None
         }
 
-        if self.last_scanned_candle == candle_time:
+        if self.last_scanned_candle == candle_time or (self.last_scanned_candle_str and str(candle_time) == self.last_scanned_candle_str):
+            self.last_scanned_candle = candle_time
             self._publish_state(base_res)
             return base_res
 
         self.last_scanned_candle = candle_time
+        self.last_scanned_candle_str = str(candle_time)
         print(f"[Scanner {now_ist.strftime('%H:%M:%S')}] Candle: {candle_time} | Spot: {spot_price:.2f} | 15m: {trend_15m} | KER: {ker:.2f} | Signal: {signal}")
 
         # 1. Monitor open paper position first (even if max daily trades already reached)

@@ -7,6 +7,7 @@ Pure File-Based State Persistence (Zero External Database):
 """
 import os
 import json
+import threading
 from datetime import datetime, timedelta
 import pytz
 
@@ -14,14 +15,23 @@ IST = pytz.timezone("Asia/Kolkata")
 BASE_DIR = os.path.dirname(__file__)
 DATA_DIR = os.path.join(BASE_DIR, "data")
 RUNTIME_CONFIG_FILE = os.path.join(BASE_DIR, "runtime_config.json")
+_WRITE_LOCK = threading.Lock()
 
 
 def _atomic_write_json(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    tmp_path = f"{path}.tmp"
-    with open(tmp_path, "w", encoding="utf-8") as f:
-        json.dump(data, f, indent=2)
-    os.replace(tmp_path, path)
+    tmp_path = f"{path}.{os.getpid()}.{threading.get_ident()}.tmp"
+    with _WRITE_LOCK:
+        try:
+            with open(tmp_path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+            os.replace(tmp_path, path)
+        finally:
+            if os.path.exists(tmp_path):
+                try:
+                    os.remove(tmp_path)
+                except Exception:
+                    pass
 
 
 class StatePersistence:

@@ -173,9 +173,10 @@ class MomentumOptionStrategy:
             pe_sweep = (df['Close'] < df['ORB_Low']) & (df['High'] >= df['EMA_Slow']) & (df['Close'] < df['EMA_Fast']) & (df['Close'] < df['Open'])
             pe_entry = pe_breakdown | pe_st_confirm | pe_pullback | pe_sweep
 
-        # Combined Strategy Logic
-        ce_filter = (df['Trend_15M'] == 1) & (df['SuperTrend_Direction'] == 1) & (df['KER'] > ker_threshold) & normal_gap & expiry_theta_filter & valid_time
-        pe_filter = (df['Trend_15M'] == -1) & (df['SuperTrend_Direction'] == -1) & (df['KER'] > ker_threshold) & normal_gap & expiry_theta_filter & valid_time
+        # Combined Strategy Logic (with Anti-Spike Protection against freak event candles > 3.0x ATR)
+        anti_spike = (df['High'] - df['Low']) <= (df['ATR'] * 3.0)
+        ce_filter = (df['Trend_15M'] == 1) & (df['SuperTrend_Direction'] == 1) & (df['KER'] > ker_threshold) & anti_spike & normal_gap & expiry_theta_filter & valid_time
+        pe_filter = (df['Trend_15M'] == -1) & (df['SuperTrend_Direction'] == -1) & (df['KER'] > ker_threshold) & anti_spike & normal_gap & expiry_theta_filter & valid_time
 
         df.loc[ce_entry & ce_filter, 'Signal'] = 1
         df.loc[pe_entry & pe_filter, 'Signal'] = -1
