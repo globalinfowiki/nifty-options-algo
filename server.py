@@ -722,7 +722,7 @@ DASHBOARD_HTML = """
         <div class="kpi-card">
             <div class="kpi-label">🎯 Strategy Win Rate</div>
             <div class="kpi-value mono" style="color: var(--green);" id="liveWinRateVal">{{ live_win_rate_str }}</div>
-            <div class="kpi-sub">60-Day V6.1 (₹15k / Smart): 63.8% (+₹7,773)</div>
+            <div class="kpi-sub">60-Day V6.3 (₹15k / Tue Gamma): 63.5% (+₹9,398)</div>
         </div>
 
         <div class="kpi-card">
@@ -772,6 +772,10 @@ DASHBOARD_HTML = """
                 <tr>
                     <td>Anti-Spike Exhaustion Shield</td>
                     <td><span class="tag tag-purple">Blocks Freak Candles &gt; 3.0x ATR</span></td>
+                </tr>
+                <tr>
+                    <td>Tuesday Expiry Gamma Squeeze</td>
+                    <td><span class="tag tag-green">Day High/Low Break (1:00–2:30 PM)</span></td>
                 </tr>
                 <tr>
                     <td>Risk-Reward Payoff</td>

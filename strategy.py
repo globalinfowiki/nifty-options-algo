@@ -163,7 +163,13 @@ class MomentumOptionStrategy:
             ce_pullback = (df['Close'] > df['ORB_High']) & (df['SuperTrend_Direction'] == 1) & (df['EMA_Fast'] > df['EMA_Slow']) & (df['EMA_Fast'].shift(1) <= df['EMA_Slow'].shift(1))
             # V6 Upgrade: Institutional Liquidity Sweep Re-Entry after stop-hunt wick to EMA_Slow
             ce_sweep = (df['Close'] > df['ORB_High']) & (df['Low'] <= df['EMA_Slow']) & (df['Close'] > df['EMA_Fast']) & (df['Close'] > df['Open'])
-            ce_entry = ce_breakout | ce_st_confirm | ce_pullback | ce_sweep
+            # V6.3 Upgrade: Tuesday Weekly Expiry Gamma Squeeze (Fresh Day High/Low Break 13:00-14:30)
+            dates = df.index.date
+            day_high_prev = df.groupby(dates)['High'].transform(lambda s: s.cummax().shift(1))
+            day_low_prev = df.groupby(dates)['Low'].transform(lambda s: s.cummin().shift(1))
+            tue_gamma_win = (df['DayOfWeek'] == 1) & (times >= pd.to_datetime('13:00').time()) & (times <= pd.to_datetime('14:30').time())
+            ce_tue_gamma = tue_gamma_win & (df['Close'] > day_high_prev) & (df['Close'].shift(1) <= day_high_prev.shift(1)) & (df['Close'] > df['ORB_High']) & (df['KER'] > 0.32)
+            ce_entry = ce_breakout | ce_st_confirm | ce_pullback | ce_sweep | ce_tue_gamma
 
             pe_breakdown = (df['Close'] < df['ORB_Low']) & (df['Close'].shift(1) >= df['ORB_Low'])
             # V5 Upgrade: Delayed SuperTrend Confirmation when price already broke ORB earlier
@@ -171,7 +177,9 @@ class MomentumOptionStrategy:
             pe_pullback = (df['Close'] < df['ORB_Low']) & (df['SuperTrend_Direction'] == -1) & (df['EMA_Fast'] < df['EMA_Slow']) & (df['EMA_Fast'].shift(1) >= df['EMA_Slow'].shift(1))
             # V6 Upgrade: Institutional Liquidity Sweep Re-Entry after stop-hunt wick to EMA_Slow
             pe_sweep = (df['Close'] < df['ORB_Low']) & (df['High'] >= df['EMA_Slow']) & (df['Close'] < df['EMA_Fast']) & (df['Close'] < df['Open'])
-            pe_entry = pe_breakdown | pe_st_confirm | pe_pullback | pe_sweep
+            # V6.3 Upgrade: Tuesday Weekly Expiry Gamma Squeeze
+            pe_tue_gamma = tue_gamma_win & (df['Close'] < day_low_prev) & (df['Close'].shift(1) >= day_low_prev.shift(1)) & (df['Close'] < df['ORB_Low']) & (df['KER'] > 0.32)
+            pe_entry = pe_breakdown | pe_st_confirm | pe_pullback | pe_sweep | pe_tue_gamma
 
         # Combined Strategy Logic (with Anti-Spike Protection against freak event candles > 3.0x ATR)
         anti_spike = (df['High'] - df['Low']) <= (df['ATR'] * 3.0)
