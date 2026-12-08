@@ -393,7 +393,7 @@ class LiveSignalScanner:
             self._consecutive_empty_scans += 1
             print("[Scanner] No market data received.")
             is_open_win = now_ist.weekday() < 5 and dtime(9, 15) <= now_ist.time() <= dtime(15, 30)
-            if is_open_win and self._consecutive_empty_scans >= 3:
+            if is_open_win and self._consecutive_empty_scans >= 5:
                 cooldown_ok = (self._last_feed_alert_at is None) or ((now_ist - self._last_feed_alert_at).total_seconds() >= 1800)
                 if cooldown_ok:
                     self._last_feed_alert_at = now_ist

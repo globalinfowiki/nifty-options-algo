@@ -1,755 +1,5 @@
 [
   {
-    "timestamp": "2026-12-03 06:22:22",
-    "candle_time": "2026-12-03 11:45:00+05:30",
-    "spot": 25568.8,
-    "trend_15m": "BEARISH",
-    "ker": 0.22,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 06:25:23",
-    "candle_time": "2026-12-03 11:50:00+05:30",
-    "spot": 25555.25,
-    "trend_15m": "BEARISH",
-    "ker": 0.51,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 06:30:26",
-    "candle_time": "2026-12-03 11:55:00+05:30",
-    "spot": 25552.1,
-    "trend_15m": "BEARISH",
-    "ker": 0.6,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 06:35:30",
-    "candle_time": "2026-12-03 12:00:00+05:30",
-    "spot": 25538.05,
-    "trend_15m": "BEARISH",
-    "ker": 0.78,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 06:40:34",
-    "candle_time": "2026-12-03 12:05:00+05:30",
-    "spot": 25523.8,
-    "trend_15m": "BEARISH",
-    "ker": 0.8,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 06:45:37",
-    "candle_time": "2026-12-03 12:10:00+05:30",
-    "spot": 25526.35,
-    "trend_15m": "BEARISH",
-    "ker": 0.96,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 06:50:42",
-    "candle_time": "2026-12-03 12:15:00+05:30",
-    "spot": 25539.75,
-    "trend_15m": "BEARISH",
-    "ker": 0.76,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 06:55:46",
-    "candle_time": "2026-12-03 12:20:00+05:30",
-    "spot": 25542.1,
-    "trend_15m": "BEARISH",
-    "ker": 0.67,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:00:50",
-    "candle_time": "2026-12-03 12:25:00+05:30",
-    "spot": 25527.5,
-    "trend_15m": "BEARISH",
-    "ker": 0.64,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:05:55",
-    "candle_time": "2026-12-03 12:30:00+05:30",
-    "spot": 25511.8,
-    "trend_15m": "BEARISH",
-    "ker": 0.66,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:10:59",
-    "candle_time": "2026-12-03 12:35:00+05:30",
-    "spot": 25521.8,
-    "trend_15m": "BEARISH",
-    "ker": 0.45,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:15:02",
-    "candle_time": "2026-12-03 12:40:00+05:30",
-    "spot": 25498.2,
-    "trend_15m": "BEARISH",
-    "ker": 0.5,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:20:07",
-    "candle_time": "2026-12-03 12:45:00+05:30",
-    "spot": 25494.6,
-    "trend_15m": "BEARISH",
-    "ker": 0.5,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:25:11",
-    "candle_time": "2026-12-03 12:50:00+05:30",
-    "spot": 25497.1,
-    "trend_15m": "BEARISH",
-    "ker": 0.4,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:30:15",
-    "candle_time": "2026-12-03 12:55:00+05:30",
-    "spot": 25512.15,
-    "trend_15m": "BEARISH",
-    "ker": 0.11,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:35:19",
-    "candle_time": "2026-12-03 13:00:00+05:30",
-    "spot": 25535.05,
-    "trend_15m": "BEARISH",
-    "ker": 0.07,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:40:23",
-    "candle_time": "2026-12-03 13:05:00+05:30",
-    "spot": 25568.7,
-    "trend_15m": "BEARISH",
-    "ker": 0.2,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:45:27",
-    "candle_time": "2026-12-03 13:10:00+05:30",
-    "spot": 25563.25,
-    "trend_15m": "BEARISH",
-    "ker": 0.14,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:50:30",
-    "candle_time": "2026-12-03 13:15:00+05:30",
-    "spot": 25549.6,
-    "trend_15m": "BEARISH",
-    "ker": 0.15,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 07:55:34",
-    "candle_time": "2026-12-03 13:20:00+05:30",
-    "spot": 25559.0,
-    "trend_15m": "BEARISH",
-    "ker": 0.34,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:00:38",
-    "candle_time": "2026-12-03 13:25:00+05:30",
-    "spot": 25577.95,
-    "trend_15m": "BEARISH",
-    "ker": 0.38,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:05:43",
-    "candle_time": "2026-12-03 13:30:00+05:30",
-    "spot": 25599.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.69,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:10:47",
-    "candle_time": "2026-12-03 13:35:00+05:30",
-    "spot": 25602.35,
-    "trend_15m": "BEARISH",
-    "ker": 0.74,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:15:51",
-    "candle_time": "2026-12-03 13:40:00+05:30",
-    "spot": 25618.7,
-    "trend_15m": "BEARISH",
-    "ker": 0.76,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:20:55",
-    "candle_time": "2026-12-03 13:45:00+05:30",
-    "spot": 25593.6,
-    "trend_15m": "BEARISH",
-    "ker": 0.48,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:25:59",
-    "candle_time": "2026-12-03 13:50:00+05:30",
-    "spot": 25608.0,
-    "trend_15m": "BEARISH",
-    "ker": 0.45,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:30:03",
-    "candle_time": "2026-12-03 13:55:00+05:30",
-    "spot": 25596.9,
-    "trend_15m": "BEARISH",
-    "ker": 0.2,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:35:07",
-    "candle_time": "2026-12-03 14:00:00+05:30",
-    "spot": 25615.6,
-    "trend_15m": "BEARISH",
-    "ker": 0.34,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:40:12",
-    "candle_time": "2026-12-03 14:05:00+05:30",
-    "spot": 25604.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.37,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:45:16",
-    "candle_time": "2026-12-03 14:10:00+05:30",
-    "spot": 25608.45,
-    "trend_15m": "BEARISH",
-    "ker": 0.34,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:50:20",
-    "candle_time": "2026-12-03 14:15:00+05:30",
-    "spot": 25583.45,
-    "trend_15m": "BEARISH",
-    "ker": 0.04,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 08:55:25",
-    "candle_time": "2026-12-03 14:20:00+05:30",
-    "spot": 25592.9,
-    "trend_15m": "BEARISH",
-    "ker": 0.05,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:00:30",
-    "candle_time": "2026-12-03 14:25:00+05:30",
-    "spot": 25608.4,
-    "trend_15m": "BEARISH",
-    "ker": 0.04,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:05:34",
-    "candle_time": "2026-12-03 14:30:00+05:30",
-    "spot": 25605.4,
-    "trend_15m": "BEARISH",
-    "ker": 0.1,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:10:38",
-    "candle_time": "2026-12-03 14:35:00+05:30",
-    "spot": 25611.25,
-    "trend_15m": "BEARISH",
-    "ker": 0.15,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:15:43",
-    "candle_time": "2026-12-03 14:40:00+05:30",
-    "spot": 25604.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.03,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:20:47",
-    "candle_time": "2026-12-03 14:45:00+05:30",
-    "spot": 25578.8,
-    "trend_15m": "BEARISH",
-    "ker": 0.15,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:25:52",
-    "candle_time": "2026-12-03 14:50:00+05:30",
-    "spot": 25576.2,
-    "trend_15m": "BEARISH",
-    "ker": 0.36,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:30:56",
-    "candle_time": "2026-12-03 14:55:00+05:30",
-    "spot": 25570.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.33,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:36:00",
-    "candle_time": "2026-12-03 15:00:00+05:30",
-    "spot": 25591.5,
-    "trend_15m": "BEARISH",
-    "ker": 0.14,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:40:04",
-    "candle_time": "2026-12-03 15:05:00+05:30",
-    "spot": 25610.8,
-    "trend_15m": "BEARISH",
-    "ker": 0.24,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:45:08",
-    "candle_time": "2026-12-03 15:10:00+05:30",
-    "spot": 25614.05,
-    "trend_15m": "BEARISH",
-    "ker": 0.2,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:50:13",
-    "candle_time": "2026-12-03 15:15:00+05:30",
-    "spot": 25613.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.06,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 09:55:17",
-    "candle_time": "2026-12-03 15:20:00+05:30",
-    "spot": 25613.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.09,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 10:00:22",
-    "candle_time": "2026-12-03 15:25:00+05:30",
-    "spot": 25613.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.03,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 15:02:34",
-    "candle_time": "2026-12-03 15:25:00+05:30",
-    "spot": 25613.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.03,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 15:33:47",
-    "candle_time": "2026-12-03 15:25:00+05:30",
-    "spot": 25613.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.03,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-03 15:41:46",
-    "candle_time": "2026-12-03 15:25:00+05:30",
-    "spot": 25613.65,
-    "trend_15m": "BEARISH",
-    "ker": 0.03,
-    "orb_high": 25819.85,
-    "orb_low": 25723.2,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 03:50:11",
-    "candle_time": "2026-12-04 09:15:00+05:30",
-    "spot": 25578.75,
-    "trend_15m": "BEARISH",
-    "ker": 0.23,
-    "orb_high": 25683.85,
-    "orb_low": 25572.0,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 03:55:13",
-    "candle_time": "2026-12-04 09:20:00+05:30",
-    "spot": 25628.1,
-    "trend_15m": "BEARISH",
-    "ker": 0.36,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:00:17",
-    "candle_time": "2026-12-04 09:25:00+05:30",
-    "spot": 25663.05,
-    "trend_15m": "BEARISH",
-    "ker": 0.52,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:05:21",
-    "candle_time": "2026-12-04 09:30:00+05:30",
-    "spot": 25631.2,
-    "trend_15m": "BEARISH",
-    "ker": 0.31,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:10:25",
-    "candle_time": "2026-12-04 09:35:00+05:30",
-    "spot": 25602.35,
-    "trend_15m": "BEARISH",
-    "ker": 0.05,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:17:28",
-    "candle_time": "2026-12-04 09:40:00+05:30",
-    "spot": 25593.7,
-    "trend_15m": "BEARISH",
-    "ker": 0.09,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:21:29",
-    "candle_time": "2026-12-04 09:45:00+05:30",
-    "spot": 25625.2,
-    "trend_15m": "BEARISH",
-    "ker": 0.05,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:27:32",
-    "candle_time": "2026-12-04 09:50:00+05:30",
-    "spot": 25632.55,
-    "trend_15m": "BEARISH",
-    "ker": 0.08,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:30:34",
-    "candle_time": "2026-12-04 09:55:00+05:30",
-    "spot": 25625.6,
-    "trend_15m": "BEARISH",
-    "ker": 0.05,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:35:38",
-    "candle_time": "2026-12-04 10:00:00+05:30",
-    "spot": 25505.9,
-    "trend_15m": "BEARISH",
-    "ker": 0.3,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": -1
-  },
-  {
-    "timestamp": "2026-12-04 04:40:44",
-    "candle_time": "2026-12-04 10:05:00+05:30",
-    "spot": 25678.45,
-    "trend_15m": "BEARISH",
-    "ker": 0.2,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:45:48",
-    "candle_time": "2026-12-04 10:10:00+05:30",
-    "spot": 25668.4,
-    "trend_15m": "BEARISH",
-    "ker": 0.09,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:50:53",
-    "candle_time": "2026-12-04 10:15:00+05:30",
-    "spot": 25716.75,
-    "trend_15m": "BULLISH",
-    "ker": 0.12,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 04:55:56",
-    "candle_time": "2026-12-04 10:20:00+05:30",
-    "spot": 25690.5,
-    "trend_15m": "BULLISH",
-    "ker": 0.13,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:02:59",
-    "candle_time": "2026-12-04 10:25:00+05:30",
-    "spot": 25680.9,
-    "trend_15m": "BULLISH",
-    "ker": 0.18,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:05:01",
-    "candle_time": "2026-12-04 10:30:00+05:30",
-    "spot": 25703.0,
-    "trend_15m": "BULLISH",
-    "ker": 0.24,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 1
-  },
-  {
-    "timestamp": "2026-12-04 05:10:07",
-    "candle_time": "2026-12-04 10:35:00+05:30",
-    "spot": 25750.2,
-    "trend_15m": "BULLISH",
-    "ker": 0.27,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:15:11",
-    "candle_time": "2026-12-04 10:40:00+05:30",
-    "spot": 25767.05,
-    "trend_15m": "BULLISH",
-    "ker": 0.28,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:20:17",
-    "candle_time": "2026-12-04 10:45:00+05:30",
-    "spot": 25779.8,
-    "trend_15m": "BULLISH",
-    "ker": 0.32,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:25:21",
-    "candle_time": "2026-12-04 10:50:00+05:30",
-    "spot": 25768.4,
-    "trend_15m": "BULLISH",
-    "ker": 0.7,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:30:25",
-    "candle_time": "2026-12-04 10:55:00+05:30",
-    "spot": 25770.65,
-    "trend_15m": "BULLISH",
-    "ker": 0.45,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:35:29",
-    "candle_time": "2026-12-04 11:00:00+05:30",
-    "spot": 25742.55,
-    "trend_15m": "BULLISH",
-    "ker": 0.33,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:40:33",
-    "candle_time": "2026-12-04 11:05:00+05:30",
-    "spot": 25782.95,
-    "trend_15m": "BULLISH",
-    "ker": 0.31,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:45:38",
-    "candle_time": "2026-12-04 11:10:00+05:30",
-    "spot": 25788.4,
-    "trend_15m": "BULLISH",
-    "ker": 0.5,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:50:43",
-    "candle_time": "2026-12-04 11:15:00+05:30",
-    "spot": 25782.3,
-    "trend_15m": "BULLISH",
-    "ker": 0.53,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 05:55:47",
-    "candle_time": "2026-12-04 11:20:00+05:30",
-    "spot": 25782.45,
-    "trend_15m": "BULLISH",
-    "ker": 0.47,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
-    "timestamp": "2026-12-04 06:00:52",
-    "candle_time": "2026-12-04 11:25:00+05:30",
-    "spot": 25774.65,
-    "trend_15m": "BULLISH",
-    "ker": 0.19,
-    "orb_high": 25683.85,
-    "orb_low": 25567.45,
-    "signal": 0
-  },
-  {
     "timestamp": "2026-12-04 06:05:56",
     "candle_time": "2026-12-04 11:30:00+05:30",
     "spot": 25782.05,
@@ -1997,6 +1247,756 @@
     "ker": 0.82,
     "orb_high": 25788.95,
     "orb_low": 25689.2,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 03:50:32",
+    "candle_time": "2026-12-08 09:15:00+05:30",
+    "spot": 25911.25,
+    "trend_15m": "BULLISH",
+    "ker": 0.87,
+    "orb_high": 25926.05,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 03:55:35",
+    "candle_time": "2026-12-08 09:20:00+05:30",
+    "spot": 25919.5,
+    "trend_15m": "BULLISH",
+    "ker": 0.85,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:00:38",
+    "candle_time": "2026-12-08 09:25:00+05:30",
+    "spot": 25939.7,
+    "trend_15m": "BULLISH",
+    "ker": 0.92,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:05:43",
+    "candle_time": "2026-12-08 09:30:00+05:30",
+    "spot": 25957.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.91,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 1
+  },
+  {
+    "timestamp": "2026-12-08 04:10:48",
+    "candle_time": "2026-12-08 09:35:00+05:30",
+    "spot": 25960.45,
+    "trend_15m": "BULLISH",
+    "ker": 0.91,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:15:51",
+    "candle_time": "2026-12-08 09:40:00+05:30",
+    "spot": 25969.4,
+    "trend_15m": "BULLISH",
+    "ker": 0.9,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:20:55",
+    "candle_time": "2026-12-08 09:45:00+05:30",
+    "spot": 25976.65,
+    "trend_15m": "BULLISH",
+    "ker": 0.99,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:25:59",
+    "candle_time": "2026-12-08 09:50:00+05:30",
+    "spot": 25961.7,
+    "trend_15m": "BULLISH",
+    "ker": 0.81,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:30:02",
+    "candle_time": "2026-12-08 09:55:00+05:30",
+    "spot": 25975.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.82,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:35:06",
+    "candle_time": "2026-12-08 10:00:00+05:30",
+    "spot": 25974.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.8,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:40:10",
+    "candle_time": "2026-12-08 10:05:00+05:30",
+    "spot": 25990.5,
+    "trend_15m": "BULLISH",
+    "ker": 0.71,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:45:14",
+    "candle_time": "2026-12-08 10:10:00+05:30",
+    "spot": 26005.85,
+    "trend_15m": "BULLISH",
+    "ker": 0.72,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:50:20",
+    "candle_time": "2026-12-08 10:15:00+05:30",
+    "spot": 26048.6,
+    "trend_15m": "BULLISH",
+    "ker": 0.77,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 04:55:24",
+    "candle_time": "2026-12-08 10:20:00+05:30",
+    "spot": 26077.6,
+    "trend_15m": "BULLISH",
+    "ker": 0.78,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:00:28",
+    "candle_time": "2026-12-08 10:25:00+05:30",
+    "spot": 26099.35,
+    "trend_15m": "BULLISH",
+    "ker": 0.81,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:05:32",
+    "candle_time": "2026-12-08 10:30:00+05:30",
+    "spot": 26093.3,
+    "trend_15m": "BULLISH",
+    "ker": 0.73,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:10:36",
+    "candle_time": "2026-12-08 10:35:00+05:30",
+    "spot": 26082.55,
+    "trend_15m": "BULLISH",
+    "ker": 0.61,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:15:40",
+    "candle_time": "2026-12-08 10:40:00+05:30",
+    "spot": 26062.2,
+    "trend_15m": "BULLISH",
+    "ker": 0.57,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:20:43",
+    "candle_time": "2026-12-08 10:45:00+05:30",
+    "spot": 26091.5,
+    "trend_15m": "BULLISH",
+    "ker": 0.6,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:25:47",
+    "candle_time": "2026-12-08 10:50:00+05:30",
+    "spot": 26103.95,
+    "trend_15m": "BULLISH",
+    "ker": 0.63,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:30:52",
+    "candle_time": "2026-12-08 10:55:00+05:30",
+    "spot": 26090.4,
+    "trend_15m": "BULLISH",
+    "ker": 0.5,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:35:55",
+    "candle_time": "2026-12-08 11:00:00+05:30",
+    "spot": 26095.05,
+    "trend_15m": "BULLISH",
+    "ker": 0.47,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:40:59",
+    "candle_time": "2026-12-08 11:05:00+05:30",
+    "spot": 26105.4,
+    "trend_15m": "BULLISH",
+    "ker": 0.36,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:45:02",
+    "candle_time": "2026-12-08 11:10:00+05:30",
+    "spot": 26094.45,
+    "trend_15m": "BULLISH",
+    "ker": 0.12,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:50:06",
+    "candle_time": "2026-12-08 11:15:00+05:30",
+    "spot": 26106.4,
+    "trend_15m": "BULLISH",
+    "ker": 0.05,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 05:55:11",
+    "candle_time": "2026-12-08 11:20:00+05:30",
+    "spot": 26111.75,
+    "trend_15m": "BULLISH",
+    "ker": 0.14,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:00:14",
+    "candle_time": "2026-12-08 11:25:00+05:30",
+    "spot": 26129.65,
+    "trend_15m": "BULLISH",
+    "ker": 0.34,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:05:18",
+    "candle_time": "2026-12-08 11:30:00+05:30",
+    "spot": 26130.45,
+    "trend_15m": "BULLISH",
+    "ker": 0.58,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:10:23",
+    "candle_time": "2026-12-08 11:35:00+05:30",
+    "spot": 26110.3,
+    "trend_15m": "BULLISH",
+    "ker": 0.17,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:15:27",
+    "candle_time": "2026-12-08 11:40:00+05:30",
+    "spot": 26109.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.06,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:20:31",
+    "candle_time": "2026-12-08 11:45:00+05:30",
+    "spot": 26110.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.25,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:25:35",
+    "candle_time": "2026-12-08 11:50:00+05:30",
+    "spot": 26071.8,
+    "trend_15m": "BULLISH",
+    "ker": 0.2,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:30:39",
+    "candle_time": "2026-12-08 11:55:00+05:30",
+    "spot": 26068.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.33,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:35:44",
+    "candle_time": "2026-12-08 12:00:00+05:30",
+    "spot": 26028.15,
+    "trend_15m": "BULLISH",
+    "ker": 0.47,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:40:48",
+    "candle_time": "2026-12-08 12:05:00+05:30",
+    "spot": 26014.4,
+    "trend_15m": "BULLISH",
+    "ker": 0.65,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:45:52",
+    "candle_time": "2026-12-08 12:10:00+05:30",
+    "spot": 26033.3,
+    "trend_15m": "BULLISH",
+    "ker": 0.5,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:50:56",
+    "candle_time": "2026-12-08 12:15:00+05:30",
+    "spot": 26020.35,
+    "trend_15m": "BULLISH",
+    "ker": 0.73,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 06:56:01",
+    "candle_time": "2026-12-08 12:20:00+05:30",
+    "spot": 26017.2,
+    "trend_15m": "BULLISH",
+    "ker": 0.74,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:00:03",
+    "candle_time": "2026-12-08 12:25:00+05:30",
+    "spot": 26041.35,
+    "trend_15m": "BULLISH",
+    "ker": 0.44,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:05:06",
+    "candle_time": "2026-12-08 12:30:00+05:30",
+    "spot": 26022.55,
+    "trend_15m": "BULLISH",
+    "ker": 0.5,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:10:09",
+    "candle_time": "2026-12-08 12:35:00+05:30",
+    "spot": 26033.95,
+    "trend_15m": "BULLISH",
+    "ker": 0.41,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:18:10",
+    "candle_time": "2026-12-08 12:40:00+05:30",
+    "spot": 26036.0,
+    "trend_15m": "BULLISH",
+    "ker": 0.24,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:20:11",
+    "candle_time": "2026-12-08 12:45:00+05:30",
+    "spot": 26032.65,
+    "trend_15m": "BULLISH",
+    "ker": 0.24,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:25:16",
+    "candle_time": "2026-12-08 12:50:00+05:30",
+    "spot": 26036.25,
+    "trend_15m": "BULLISH",
+    "ker": 0.07,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:30:19",
+    "candle_time": "2026-12-08 12:55:00+05:30",
+    "spot": 26014.95,
+    "trend_15m": "BULLISH",
+    "ker": 0.0,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:35:23",
+    "candle_time": "2026-12-08 13:00:00+05:30",
+    "spot": 26021.35,
+    "trend_15m": "BULLISH",
+    "ker": 0.11,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:40:26",
+    "candle_time": "2026-12-08 13:05:00+05:30",
+    "spot": 26008.05,
+    "trend_15m": "BULLISH",
+    "ker": 0.11,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:45:31",
+    "candle_time": "2026-12-08 13:10:00+05:30",
+    "spot": 26037.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.15,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:50:35",
+    "candle_time": "2026-12-08 13:15:00+05:30",
+    "spot": 25987.05,
+    "trend_15m": "BULLISH",
+    "ker": 0.34,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 07:55:39",
+    "candle_time": "2026-12-08 13:20:00+05:30",
+    "spot": 26014.7,
+    "trend_15m": "BULLISH",
+    "ker": 0.05,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:00:43",
+    "candle_time": "2026-12-08 13:25:00+05:30",
+    "spot": 26007.15,
+    "trend_15m": "BULLISH",
+    "ker": 0.16,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:05:47",
+    "candle_time": "2026-12-08 13:30:00+05:30",
+    "spot": 25994.7,
+    "trend_15m": "BULLISH",
+    "ker": 0.23,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:10:51",
+    "candle_time": "2026-12-08 13:35:00+05:30",
+    "spot": 25991.85,
+    "trend_15m": "BULLISH",
+    "ker": 0.23,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:15:55",
+    "candle_time": "2026-12-08 13:40:00+05:30",
+    "spot": 26008.7,
+    "trend_15m": "BULLISH",
+    "ker": 0.15,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:21:00",
+    "candle_time": "2026-12-08 13:45:00+05:30",
+    "spot": 25997.5,
+    "trend_15m": "BULLISH",
+    "ker": 0.1,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:25:03",
+    "candle_time": "2026-12-08 13:50:00+05:30",
+    "spot": 26000.6,
+    "trend_15m": "BULLISH",
+    "ker": 0.12,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:30:08",
+    "candle_time": "2026-12-08 13:55:00+05:30",
+    "spot": 25984.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.13,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:35:12",
+    "candle_time": "2026-12-08 14:00:00+05:30",
+    "spot": 25974.6,
+    "trend_15m": "BULLISH",
+    "ker": 0.4,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:40:16",
+    "candle_time": "2026-12-08 14:05:00+05:30",
+    "spot": 25975.25,
+    "trend_15m": "BULLISH",
+    "ker": 0.11,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:45:20",
+    "candle_time": "2026-12-08 14:10:00+05:30",
+    "spot": 25971.2,
+    "trend_15m": "BULLISH",
+    "ker": 0.51,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:50:24",
+    "candle_time": "2026-12-08 14:15:00+05:30",
+    "spot": 25963.1,
+    "trend_15m": "BULLISH",
+    "ker": 0.52,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 08:55:29",
+    "candle_time": "2026-12-08 14:20:00+05:30",
+    "spot": 25961.7,
+    "trend_15m": "BULLISH",
+    "ker": 0.44,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:00:32",
+    "candle_time": "2026-12-08 14:25:00+05:30",
+    "spot": 25987.55,
+    "trend_15m": "BULLISH",
+    "ker": 0.04,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:05:37",
+    "candle_time": "2026-12-08 14:30:00+05:30",
+    "spot": 25973.6,
+    "trend_15m": "BULLISH",
+    "ker": 0.37,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:10:41",
+    "candle_time": "2026-12-08 14:35:00+05:30",
+    "spot": 25975.85,
+    "trend_15m": "BULLISH",
+    "ker": 0.25,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:15:45",
+    "candle_time": "2026-12-08 14:40:00+05:30",
+    "spot": 25973.55,
+    "trend_15m": "BULLISH",
+    "ker": 0.32,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:20:49",
+    "candle_time": "2026-12-08 14:45:00+05:30",
+    "spot": 25966.1,
+    "trend_15m": "BULLISH",
+    "ker": 0.25,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:25:53",
+    "candle_time": "2026-12-08 14:50:00+05:30",
+    "spot": 25954.4,
+    "trend_15m": "BULLISH",
+    "ker": 0.26,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:30:57",
+    "candle_time": "2026-12-08 14:55:00+05:30",
+    "spot": 25961.9,
+    "trend_15m": "BULLISH",
+    "ker": 0.16,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:35:01",
+    "candle_time": "2026-12-08 15:00:00+05:30",
+    "spot": 25931.65,
+    "trend_15m": "BULLISH",
+    "ker": 0.36,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:40:04",
+    "candle_time": "2026-12-08 15:05:00+05:30",
+    "spot": 25932.5,
+    "trend_15m": "BULLISH",
+    "ker": 0.29,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:45:08",
+    "candle_time": "2026-12-08 15:10:00+05:30",
+    "spot": 25938.35,
+    "trend_15m": "BULLISH",
+    "ker": 0.21,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:50:13",
+    "candle_time": "2026-12-08 15:15:00+05:30",
+    "spot": 25930.0,
+    "trend_15m": "BULLISH",
+    "ker": 0.61,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 09:55:17",
+    "candle_time": "2026-12-08 15:20:00+05:30",
+    "spot": 25925.05,
+    "trend_15m": "BULLISH",
+    "ker": 0.57,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-08 10:00:22",
+    "candle_time": "2026-12-08 15:25:00+05:30",
+    "spot": 25932.25,
+    "trend_15m": "BULLISH",
+    "ker": 0.48,
+    "orb_high": 25944.15,
+    "orb_low": 25876.4,
     "signal": 0
   }
 ]

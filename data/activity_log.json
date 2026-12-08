@@ -1,352 +1,352 @@
 [
   {
-    "time_ist": "07-Dec 03:35:06 PM",
+    "time_ist": "08-Dec 03:35:27 PM",
     "category": "TELEGRAM",
     "title": "Sent Daily Market Wrap Alert (03:35 PM)",
-    "detail": "Trades: 0/5 | Net P&L: \u20b9-957.25",
+    "detail": "Trades: 1/5 | Net P&L: \u20b9+1,189.25",
     "spot": null
   },
   {
-    "time_ist": "07-Dec 03:31:01 PM",
-    "category": "FILTER",
-    "title": "5m Candle 15:25 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
-    "detail": "15m: BULLISH | KER: 0.82 | ORB: 25689.2 - 25788.95",
-    "spot": 25845.65
+    "time_ist": "08-Dec 03:30:22 PM",
+    "category": "SCAN",
+    "title": "5m Candle 15:25 Scanned \u2014 Inside ORB Box (25876.4 - 25944.15) \u2014 Waiting for Breakout",
+    "detail": "15m: BULLISH | KER: 0.48 | ORB: 25876.4 - 25944.15",
+    "spot": 25932.25
   },
   {
-    "time_ist": "07-Dec 03:25:57 PM",
-    "category": "FILTER",
-    "title": "5m Candle 15:20 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
-    "detail": "15m: BULLISH | KER: 0.75 | ORB: 25689.2 - 25788.95",
-    "spot": 25842.35
+    "time_ist": "08-Dec 03:25:17 PM",
+    "category": "SCAN",
+    "title": "5m Candle 15:20 Scanned \u2014 Inside ORB Box (25876.4 - 25944.15) \u2014 Waiting for Breakout",
+    "detail": "15m: BULLISH | KER: 0.57 | ORB: 25876.4 - 25944.15",
+    "spot": 25925.05
   },
   {
-    "time_ist": "07-Dec 03:20:52 PM",
-    "category": "FILTER",
-    "title": "5m Candle 15:15 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
-    "detail": "15m: BULLISH | KER: 0.73 | ORB: 25689.2 - 25788.95",
-    "spot": 25832.75
+    "time_ist": "08-Dec 03:20:13 PM",
+    "category": "SCAN",
+    "title": "5m Candle 15:15 Scanned \u2014 Inside ORB Box (25876.4 - 25944.15) \u2014 Waiting for Breakout",
+    "detail": "15m: BULLISH | KER: 0.61 | ORB: 25876.4 - 25944.15",
+    "spot": 25930.0
   },
   {
-    "time_ist": "07-Dec 03:15:48 PM",
-    "category": "FILTER",
-    "title": "5m Candle 15:10 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
-    "detail": "15m: BULLISH | KER: 0.76 | ORB: 25689.2 - 25788.95",
-    "spot": 25833.65
+    "time_ist": "08-Dec 03:15:08 PM",
+    "category": "SCAN",
+    "title": "5m Candle 15:10 Scanned \u2014 Inside ORB Box (25876.4 - 25944.15) \u2014 Waiting for Breakout",
+    "detail": "15m: BULLISH | KER: 0.21 | ORB: 25876.4 - 25944.15",
+    "spot": 25938.35
   },
   {
-    "time_ist": "07-Dec 03:14:46 PM",
+    "time_ist": "08-Dec 03:10:04 PM",
+    "category": "SCAN",
+    "title": "5m Candle 15:05 Scanned \u2014 Inside ORB Box (25876.4 - 25944.15) \u2014 Waiting for Breakout",
+    "detail": "15m: BULLISH | KER: 0.29 | ORB: 25876.4 - 25944.15",
+    "spot": 25932.5
+  },
+  {
+    "time_ist": "08-Dec 03:05:01 PM",
+    "category": "SCAN",
+    "title": "5m Candle 15:00 Scanned \u2014 Inside ORB Box (25876.4 - 25944.15) \u2014 Waiting for Breakout",
+    "detail": "15m: BULLISH | KER: 0.36 | ORB: 25876.4 - 25944.15",
+    "spot": 25931.65
+  },
+  {
+    "time_ist": "08-Dec 03:00:57 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:55 Scanned \u2014 Filtered: Low Momentum KER 0.16 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.16 | ORB: 25876.4 - 25944.15",
+    "spot": 25961.9
+  },
+  {
+    "time_ist": "08-Dec 02:55:53 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:50 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.26 | ORB: 25876.4 - 25944.15",
+    "spot": 25954.4
+  },
+  {
+    "time_ist": "08-Dec 02:50:49 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:45 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.25 | ORB: 25876.4 - 25944.15",
+    "spot": 25966.1
+  },
+  {
+    "time_ist": "08-Dec 02:45:45 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:40 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.32 | ORB: 25876.4 - 25944.15",
+    "spot": 25973.55
+  },
+  {
+    "time_ist": "08-Dec 02:40:41 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:35 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.25 | ORB: 25876.4 - 25944.15",
+    "spot": 25975.85
+  },
+  {
+    "time_ist": "08-Dec 02:35:37 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:30 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.37 | ORB: 25876.4 - 25944.15",
+    "spot": 25973.6
+  },
+  {
+    "time_ist": "08-Dec 02:30:32 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:25 Scanned \u2014 Filtered: Low Momentum KER 0.04 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.04 | ORB: 25876.4 - 25944.15",
+    "spot": 25987.55
+  },
+  {
+    "time_ist": "08-Dec 02:25:29 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:20 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.44 | ORB: 25876.4 - 25944.15",
+    "spot": 25961.7
+  },
+  {
+    "time_ist": "08-Dec 02:20:24 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:15 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.52 | ORB: 25876.4 - 25944.15",
+    "spot": 25963.1
+  },
+  {
+    "time_ist": "08-Dec 02:15:20 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:10 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.51 | ORB: 25876.4 - 25944.15",
+    "spot": 25971.2
+  },
+  {
+    "time_ist": "08-Dec 02:10:16 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:05 Scanned \u2014 Filtered: Low Momentum KER 0.11 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.11 | ORB: 25876.4 - 25944.15",
+    "spot": 25975.25
+  },
+  {
+    "time_ist": "08-Dec 02:05:12 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:00 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.40 | ORB: 25876.4 - 25944.15",
+    "spot": 25974.6
+  },
+  {
+    "time_ist": "08-Dec 02:00:08 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:55 Scanned \u2014 Filtered: Low Momentum KER 0.13 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.13 | ORB: 25876.4 - 25944.15",
+    "spot": 25984.9
+  },
+  {
+    "time_ist": "08-Dec 01:55:03 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:50 Scanned \u2014 Filtered: Low Momentum KER 0.12 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.12 | ORB: 25876.4 - 25944.15",
+    "spot": 26000.6
+  },
+  {
+    "time_ist": "08-Dec 01:51:00 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:45 Scanned \u2014 Filtered: Low Momentum KER 0.10 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.10 | ORB: 25876.4 - 25944.15",
+    "spot": 25997.5
+  },
+  {
+    "time_ist": "08-Dec 01:45:55 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:40 Scanned \u2014 Filtered: Low Momentum KER 0.15 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.15 | ORB: 25876.4 - 25944.15",
+    "spot": 26008.7
+  },
+  {
+    "time_ist": "08-Dec 01:40:51 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:35 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.23 | ORB: 25876.4 - 25944.15",
+    "spot": 25991.85
+  },
+  {
+    "time_ist": "08-Dec 01:35:47 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:30 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.23 | ORB: 25876.4 - 25944.15",
+    "spot": 25994.7
+  },
+  {
+    "time_ist": "08-Dec 01:30:43 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:25 Scanned \u2014 Filtered: Low Momentum KER 0.16 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.16 | ORB: 25876.4 - 25944.15",
+    "spot": 26007.15
+  },
+  {
+    "time_ist": "08-Dec 01:25:39 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:20 Scanned \u2014 Filtered: Low Momentum KER 0.05 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.05 | ORB: 25876.4 - 25944.15",
+    "spot": 26014.7
+  },
+  {
+    "time_ist": "08-Dec 01:20:35 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:15 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.34 | ORB: 25876.4 - 25944.15",
+    "spot": 25987.05
+  },
+  {
+    "time_ist": "08-Dec 01:15:31 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:10 Scanned \u2014 Filtered: Low Momentum KER 0.15 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.15 | ORB: 25876.4 - 25944.15",
+    "spot": 26037.9
+  },
+  {
+    "time_ist": "08-Dec 01:10:26 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:05 Scanned \u2014 Filtered: Low Momentum KER 0.11 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.11 | ORB: 25876.4 - 25944.15",
+    "spot": 26008.05
+  },
+  {
+    "time_ist": "08-Dec 01:05:23 PM",
+    "category": "FILTER",
+    "title": "5m Candle 13:00 Scanned \u2014 Filtered: Low Momentum KER 0.11 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.11 | ORB: 25876.4 - 25944.15",
+    "spot": 26021.35
+  },
+  {
+    "time_ist": "08-Dec 01:00:19 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:55 Scanned \u2014 Filtered: Low Momentum KER 0.00 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.00 | ORB: 25876.4 - 25944.15",
+    "spot": 26014.95
+  },
+  {
+    "time_ist": "08-Dec 12:55:16 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:50 Scanned \u2014 Filtered: Low Momentum KER 0.07 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.07 | ORB: 25876.4 - 25944.15",
+    "spot": 26036.25
+  },
+  {
+    "time_ist": "08-Dec 12:50:11 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:45 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.24 | ORB: 25876.4 - 25944.15",
+    "spot": 26032.65
+  },
+  {
+    "time_ist": "08-Dec 12:48:10 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:40 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.24 | ORB: 25876.4 - 25944.15",
+    "spot": 26036.0
+  },
+  {
+    "time_ist": "08-Dec 12:40:09 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:35 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.41 | ORB: 25876.4 - 25944.15",
+    "spot": 26033.95
+  },
+  {
+    "time_ist": "08-Dec 12:38:06 PM",
     "category": "SYSTEM",
     "title": "Market Data Feed Delay Warning",
     "detail": "3 empty scans from Yahoo Finance",
     "spot": null
   },
   {
-    "time_ist": "07-Dec 03:10:45 PM",
+    "time_ist": "08-Dec 12:35:06 PM",
     "category": "FILTER",
-    "title": "5m Candle 15:05 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
-    "detail": "15m: BULLISH | KER: 0.73 | ORB: 25689.2 - 25788.95",
-    "spot": 25839.65
+    "title": "5m Candle 12:30 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.50 | ORB: 25876.4 - 25944.15",
+    "spot": 26022.55
   },
   {
-    "time_ist": "07-Dec 03:05:40 PM",
+    "time_ist": "08-Dec 12:30:03 PM",
     "category": "FILTER",
-    "title": "5m Candle 15:00 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
-    "detail": "15m: BULLISH | KER: 0.56 | ORB: 25689.2 - 25788.95",
-    "spot": 25816.15
+    "title": "5m Candle 12:25 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.44 | ORB: 25876.4 - 25944.15",
+    "spot": 26041.35
   },
   {
-    "time_ist": "07-Dec 03:00:36 PM",
+    "time_ist": "08-Dec 12:26:01 PM",
     "category": "FILTER",
-    "title": "5m Candle 14:55 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
-    "detail": "15m: BULLISH | KER: 0.56 | ORB: 25689.2 - 25788.95",
-    "spot": 25813.85
+    "title": "5m Candle 12:20 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.74 | ORB: 25876.4 - 25944.15",
+    "spot": 26017.2
   },
   {
-    "time_ist": "07-Dec 02:55:32 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:50 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.39 | ORB: 25689.2 - 25788.95",
-    "spot": 25776.45
+    "time_ist": "08-Dec 12:20:56 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:15 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.73 | ORB: 25876.4 - 25944.15",
+    "spot": 26020.35
   },
   {
-    "time_ist": "07-Dec 02:50:27 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:45 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.36 | ORB: 25689.2 - 25788.95",
-    "spot": 25781.5
+    "time_ist": "08-Dec 12:15:52 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:10 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.50 | ORB: 25876.4 - 25944.15",
+    "spot": 26033.3
   },
   {
-    "time_ist": "07-Dec 02:45:23 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:40 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.08 | ORB: 25689.2 - 25788.95",
-    "spot": 25752.75
+    "time_ist": "08-Dec 12:10:48 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:05 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.65 | ORB: 25876.4 - 25944.15",
+    "spot": 26014.4
   },
   {
-    "time_ist": "07-Dec 02:40:18 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:35 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.01 | ORB: 25689.2 - 25788.95",
-    "spot": 25740.3
+    "time_ist": "08-Dec 12:05:44 PM",
+    "category": "FILTER",
+    "title": "5m Candle 12:00 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.47 | ORB: 25876.4 - 25944.15",
+    "spot": 26028.15
   },
   {
-    "time_ist": "07-Dec 02:35:14 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:30 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.12 | ORB: 25689.2 - 25788.95",
-    "spot": 25744.7
+    "time_ist": "08-Dec 12:00:39 PM",
+    "category": "FILTER",
+    "title": "5m Candle 11:55 Scanned \u2014 Filtered: SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.33 | ORB: 25876.4 - 25944.15",
+    "spot": 26068.9
   },
   {
-    "time_ist": "07-Dec 02:30:11 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:25 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.05 | ORB: 25689.2 - 25788.95",
-    "spot": 25743.15
+    "time_ist": "08-Dec 11:55:35 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:50 Scanned \u2014 Filtered: Low Momentum KER 0.20 <= 0.22, SuperTrend Red",
+    "detail": "15m: BULLISH | KER: 0.20 | ORB: 25876.4 - 25944.15",
+    "spot": 26071.8
   },
   {
-    "time_ist": "07-Dec 02:25:07 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:20 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.24 | ORB: 25689.2 - 25788.95",
-    "spot": 25738.4
+    "time_ist": "08-Dec 11:50:31 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:45 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BULLISH | KER: 0.25 | ORB: 25876.4 - 25944.15",
+    "spot": 26110.9
   },
   {
-    "time_ist": "07-Dec 02:20:02 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:15 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.00 | ORB: 25689.2 - 25788.95",
-    "spot": 25746.3
+    "time_ist": "08-Dec 11:45:27 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:40 Scanned \u2014 Filtered: Low Momentum KER 0.06 <= 0.22",
+    "detail": "15m: BULLISH | KER: 0.06 | ORB: 25876.4 - 25944.15",
+    "spot": 26109.9
   },
   {
-    "time_ist": "07-Dec 02:15:59 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:10 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.00 | ORB: 25689.2 - 25788.95",
-    "spot": 25753.55
+    "time_ist": "08-Dec 11:40:23 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:35 Scanned \u2014 Filtered: Low Momentum KER 0.17 <= 0.22",
+    "detail": "15m: BULLISH | KER: 0.17 | ORB: 25876.4 - 25944.15",
+    "spot": 26110.3
   },
   {
-    "time_ist": "07-Dec 02:10:54 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:05 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.12 | ORB: 25689.2 - 25788.95",
-    "spot": 25751.85
-  },
-  {
-    "time_ist": "07-Dec 02:05:50 PM",
-    "category": "SCAN",
-    "title": "5m Candle 14:00 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.21 | ORB: 25689.2 - 25788.95",
-    "spot": 25744.85
-  },
-  {
-    "time_ist": "07-Dec 02:00:46 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:55 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.01 | ORB: 25689.2 - 25788.95",
-    "spot": 25751.85
-  },
-  {
-    "time_ist": "07-Dec 01:55:42 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:50 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.12 | ORB: 25689.2 - 25788.95",
-    "spot": 25748.4
-  },
-  {
-    "time_ist": "07-Dec 01:50:38 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:45 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.23 | ORB: 25689.2 - 25788.95",
-    "spot": 25741.0
-  },
-  {
-    "time_ist": "07-Dec 01:45:33 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:40 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.19 | ORB: 25689.2 - 25788.95",
-    "spot": 25751.9
-  },
-  {
-    "time_ist": "07-Dec 01:40:29 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:35 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.09 | ORB: 25689.2 - 25788.95",
-    "spot": 25746.05
-  },
-  {
-    "time_ist": "07-Dec 01:35:25 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:30 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.13 | ORB: 25689.2 - 25788.95",
-    "spot": 25754.85
-  },
-  {
-    "time_ist": "07-Dec 01:30:21 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:25 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.18 | ORB: 25689.2 - 25788.95",
-    "spot": 25746.6
-  },
-  {
-    "time_ist": "07-Dec 01:25:17 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:20 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.09 | ORB: 25689.2 - 25788.95",
-    "spot": 25753.45
-  },
-  {
-    "time_ist": "07-Dec 01:20:12 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:15 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.07 | ORB: 25689.2 - 25788.95",
-    "spot": 25742.6
-  },
-  {
-    "time_ist": "07-Dec 01:15:08 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:10 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.41 | ORB: 25689.2 - 25788.95",
-    "spot": 25763.4
-  },
-  {
-    "time_ist": "07-Dec 01:10:04 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:05 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.47 | ORB: 25689.2 - 25788.95",
-    "spot": 25751.15
-  },
-  {
-    "time_ist": "07-Dec 01:06:00 PM",
-    "category": "SCAN",
-    "title": "5m Candle 13:00 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.21 | ORB: 25689.2 - 25788.95",
-    "spot": 25760.0
-  },
-  {
-    "time_ist": "07-Dec 01:00:56 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:55 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.15 | ORB: 25689.2 - 25788.95",
-    "spot": 25763.8
-  },
-  {
-    "time_ist": "07-Dec 12:55:52 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:50 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.20 | ORB: 25689.2 - 25788.95",
-    "spot": 25769.8
-  },
-  {
-    "time_ist": "07-Dec 12:50:48 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:45 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.13 | ORB: 25689.2 - 25788.95",
-    "spot": 25754.7
-  },
-  {
-    "time_ist": "07-Dec 12:45:44 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:40 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.23 | ORB: 25689.2 - 25788.95",
-    "spot": 25768.3
-  },
-  {
-    "time_ist": "07-Dec 12:40:39 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:35 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.13 | ORB: 25689.2 - 25788.95",
-    "spot": 25764.45
-  },
-  {
-    "time_ist": "07-Dec 12:35:35 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:30 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.05 | ORB: 25689.2 - 25788.95",
-    "spot": 25762.1
-  },
-  {
-    "time_ist": "07-Dec 12:30:31 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:25 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.13 | ORB: 25689.2 - 25788.95",
-    "spot": 25735.05
-  },
-  {
-    "time_ist": "07-Dec 12:25:27 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:20 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.39 | ORB: 25689.2 - 25788.95",
-    "spot": 25717.75
-  },
-  {
-    "time_ist": "07-Dec 12:20:23 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:15 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.67 | ORB: 25689.2 - 25788.95",
-    "spot": 25693.3
-  },
-  {
-    "time_ist": "07-Dec 12:15:18 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:10 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.56 | ORB: 25689.2 - 25788.95",
-    "spot": 25729.05
-  },
-  {
-    "time_ist": "07-Dec 12:10:15 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:05 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.60 | ORB: 25689.2 - 25788.95",
-    "spot": 25740.6
-  },
-  {
-    "time_ist": "07-Dec 12:05:11 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:00 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.50 | ORB: 25689.2 - 25788.95",
-    "spot": 25738.45
-  },
-  {
-    "time_ist": "07-Dec 12:00:07 PM",
-    "category": "SCAN",
-    "title": "5m Candle 11:55 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.56 | ORB: 25689.2 - 25788.95",
-    "spot": 25736.8
-  },
-  {
-    "time_ist": "07-Dec 11:55:03 AM",
-    "category": "SCAN",
-    "title": "5m Candle 11:50 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.39 | ORB: 25689.2 - 25788.95",
-    "spot": 25738.95
-  },
-  {
-    "time_ist": "07-Dec 11:50:59 AM",
-    "category": "SCAN",
-    "title": "5m Candle 11:45 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.11 | ORB: 25689.2 - 25788.95",
-    "spot": 25747.3
-  },
-  {
-    "time_ist": "07-Dec 11:45:55 AM",
-    "category": "SCAN",
-    "title": "5m Candle 11:40 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.21 | ORB: 25689.2 - 25788.95",
-    "spot": 25755.25
-  },
-  {
-    "time_ist": "07-Dec 11:40:51 AM",
-    "category": "SCAN",
-    "title": "5m Candle 11:35 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.11 | ORB: 25689.2 - 25788.95",
-    "spot": 25749.8
-  },
-  {
-    "time_ist": "07-Dec 11:35:47 AM",
-    "category": "SCAN",
-    "title": "5m Candle 11:30 Scanned \u2014 Inside ORB Box (25689.2 - 25788.95) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.26 | ORB: 25689.2 - 25788.95",
-    "spot": 25760.6
+    "time_ist": "08-Dec 11:35:18 AM",
+    "category": "FILTER",
+    "title": "5m Candle 11:30 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BULLISH | KER: 0.58 | ORB: 25876.4 - 25944.15",
+    "spot": 26130.45
   }
 ]

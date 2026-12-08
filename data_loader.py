@@ -2,6 +2,7 @@
 Data Loader module: Downloads historical OHLCV data using yfinance or loads local CSVs.
 """
 import os
+import time
 import pandas as pd
 import numpy as np
 import yfinance as yf
@@ -55,23 +56,42 @@ class MarketDataLoader:
 
         print(f"[Data] Fetching {self.ticker_symbol} from Yahoo Finance (Period: {period}, Interval: {interval})...")
         try:
-            df = yf.download(
-                tickers=self.ticker_symbol,
-                period=period,
-                interval=interval,
-                progress=False,
-                auto_adjust=True
-            )
-            
+            df = pd.DataFrame()
+            for attempt in range(3):
+                try:
+                    if attempt < 2:
+                        df = yf.download(
+                            tickers=self.ticker_symbol,
+                            period=period,
+                            interval=interval,
+                            progress=False,
+                            auto_adjust=True
+                        )
+                    else:
+                        # Secondary fallback via Ticker.history() if yf.download returns empty
+                        df = yf.Ticker(self.ticker_symbol).history(
+                            period=period,
+                            interval=interval,
+                            auto_adjust=True
+                        )
+                    if df is not None and not df.empty:
+                        break
+                except Exception as inner_e:
+                    print(f"[Data Retry {attempt + 1}/3] {inner_e}")
+                if attempt < 2:
+                    time.sleep(1.5)
+
+            if df is None or df.empty:
+                raise ValueError("Empty market dataframe returned after 3 retries")
+
             # Flatten multi-index columns if returned by yfinance
             if isinstance(df.columns, pd.MultiIndex):
                 df.columns = df.columns.get_level_values(0)
 
-            df = df.dropna()
-            
-            # Format column names to standardized lowercase
             df.columns = [col.capitalize() for col in df.columns]
-            
+            ohlcv_cols = [c for c in ["Open", "High", "Low", "Close", "Volume"] if c in df.columns]
+            df = df[ohlcv_cols].dropna()
+
             # Ensure index has timezone handling or is converted to IST
             if df.index.tz is not None:
                 df.index = df.index.tz_convert('Asia/Kolkata')
