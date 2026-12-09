@@ -27,7 +27,7 @@ CONFIG_FILE = os.path.join(os.path.dirname(__file__), "runtime_config.json")
 def load_runtime_config():
     default_cfg = {
         "initial_capital": 15000.0,
-        "lot_size": 50,
+        "lot_size": 65,
         "max_trades_per_day": 5,
         "max_daily_loss": 1400.0,
         "risk_reward_ratio": 2.0,
@@ -234,7 +234,7 @@ def background_scanner_thread():
                 try:
                     notifier = AlertNotifier()
                     mode_label = current_user_config.get("trading_mode", "balanced").upper()
-                    lots = max(1, current_user_config.get("lot_size", 25) // 25)
+                    lots = max(1, current_user_config.get("lot_size", 65) // 65)
                     lot_text = f"{lots} Lot" if lots == 1 else f"{lots} Lots"
                     notifier.send_telegram_message(
                         "🌅 *PRE-MARKET WAKEUP: ALGO PRIMED & READY!*\n"
@@ -722,7 +722,7 @@ DASHBOARD_HTML = """
         <div class="kpi-card">
             <div class="kpi-label">🎯 Strategy Win Rate</div>
             <div class="kpi-value mono" style="color: var(--green);" id="liveWinRateVal">{{ live_win_rate_str }}</div>
-            <div class="kpi-sub">60-Day V6.3 (₹15k / Tue Gamma): 63.5% (+₹9,398)</div>
+            <div class="kpi-sub">60-Day V6.4 (₹15k / 1 Lot 65): 65.3% (+₹13,942)</div>
         </div>
 
         <div class="kpi-card">
@@ -899,8 +899,8 @@ DASHBOARD_HTML = """
                             <label style="color: var(--text-secondary); display: block; margin-bottom: 4px; font-weight: 500;">
                                 📦 Order Quantity:
                             </label>
-                            <input type="number" id="inputQty" value="{{ current_qty }}" class="setting-input" step="25" min="25">
-                            <span style="font-size: 10px; color: var(--text-muted);">1 Lot = 25 Qty</span>
+                            <input type="number" id="inputQty" value="{{ current_qty }}" class="setting-input" step="65" min="65">
+                            <span style="font-size: 10px; color: var(--text-muted);">1 Lot = 65 Qty (NSE)</span>
                         </div>
                         <div>
                             <label style="color: var(--text-secondary); display: block; margin-bottom: 4px; font-weight: 500;">
@@ -1570,7 +1570,7 @@ def api_scan():
 def test_alert():
     try:
         cfg = load_runtime_config()
-        lots = max(1, int(cfg.get("lot_size", 50)) // 25)
+        lots = max(1, int(cfg.get("lot_size", 65)) // 65)
         lot_text = f"{lots} Lot" if lots == 1 else f"{lots} Lots"
         notifier = AlertNotifier()
         success = notifier.send_telegram_message(

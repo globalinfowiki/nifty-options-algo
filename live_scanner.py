@@ -325,7 +325,7 @@ class LiveSignalScanner:
 
         # Finalize closed trade
         net_exit_prem = round(max(0.1, float(exit_price) - self.config.SLIPPAGE_POINTS), 2)
-        lots = max(1, int(round(trade["qty"] / 25)))
+        lots = max(1, int(round(trade["qty"] / 65)))
         costs = round((self.config.BROKERAGE_PER_ORDER * 2) + (self.config.STT_AND_TAXES_PER_LOT * lots), 2)
         gross_pnl = round((net_exit_prem - entry_prem) * trade["qty"], 2)
         net_pnl = round(gross_pnl - costs, 2)
@@ -545,7 +545,7 @@ class LiveSignalScanner:
                 available_balance=avail_bal,
                 entry_price=entry_price,
                 target_qty=self.config.LOT_SIZE,
-                lot_step=25,
+                lot_step=65,
                 initial_capital=self.config.INITIAL_CAPITAL,
                 today_realized_pnl=daily_pnl,
                 max_daily_loss=self.config.MAX_DAILY_LOSS,

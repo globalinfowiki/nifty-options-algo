@@ -124,7 +124,7 @@ class OptionsBacktester:
                 if exit_triggered:
                     net_exit_premium = max(0.1, exit_price - self.config.SLIPPAGE_POINTS)
                     gross_pnl = (net_exit_premium - trade['entry_premium']) * trade['qty']
-                    lots = max(1, int(round(trade['qty'] / 25)))
+                    lots = max(1, int(round(trade['qty'] / max(1, self.config.LOT_SIZE))))
                     costs = (self.config.BROKERAGE_PER_ORDER * 2) + (self.config.STT_AND_TAXES_PER_LOT * lots)
                     net_pnl = gross_pnl - costs
 

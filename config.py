@@ -10,8 +10,8 @@ class TradingConfig:
     # Capital & Sizing
     INITIAL_CAPITAL: float = 15000.0  # ₹15,000 Starting Capital
     INSTRUMENT: str = "NIFTY"         # 'NIFTY' or 'BANKNIFTY'
-    LOT_SIZE: int = 25                # Nifty 50 Lot Size (25)
-    MAX_LOTS: int = 2                 # 2 Lots (50 Qty) calibrated for ₹15,000 capital
+    LOT_SIZE: int = 65                # NSE NIFTY 50 Official Lot Size (65)
+    MAX_LOTS: int = 1                 # 1 Lot (65 Qty) calibrated for ₹15,000 capital
     MAX_PREMIUM_PRICE: float = 160.0  # Cap on option premium to ensure margin fits ₹5k (Leaves cash buffer)
     
     # Strategy Parameters (Multi-Timeframe + Volatility)

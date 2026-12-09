@@ -73,5 +73,35 @@
     "costs": 64.0,
     "net_pnl": 2146.5,
     "exit_reason": "Jackpot Runner Trail"
+  },
+  {
+    "entry_time": "2026-12-09 09:35:00+05:30",
+    "exit_time": "2026-12-09 10:00:00+05:30",
+    "type": "CE",
+    "strike": 26000,
+    "qty": 50,
+    "entry_spot": 26011.1,
+    "exit_spot": 25958.7,
+    "entry_premium": 218.97,
+    "exit_premium": 197.27,
+    "gross_pnl": -1085.0,
+    "costs": 64.0,
+    "net_pnl": -1149.0,
+    "exit_reason": "Stop-Loss Hit"
+  },
+  {
+    "entry_time": "2026-12-09 13:10:00+05:30",
+    "exit_time": "2026-12-09 13:35:00+05:30",
+    "type": "PE",
+    "strike": 25900,
+    "qty": 25,
+    "entry_spot": 25899.15,
+    "exit_spot": 25856.5,
+    "entry_premium": 179.51,
+    "exit_premium": 199.58,
+    "gross_pnl": 501.75,
+    "costs": 52.0,
+    "net_pnl": 449.75,
+    "exit_reason": "Jackpot Runner Trail"
   }
 ]

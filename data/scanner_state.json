@@ -1,13 +1,13 @@
 {
   "status": "Active & Scanning",
-  "last_scan_ist": "08-Dec-2026 07:24:40 PM (Market Closed)",
-  "last_spot": 25932.25,
-  "last_ker": 0.48,
-  "trend_15m": "BULLISH",
-  "orb_high": 25944.15,
-  "orb_low": 25876.4,
-  "today_trades": 1,
+  "last_scan_ist": "09-Dec-2026 07:39:27 PM (Market Closed)",
+  "last_spot": 25911.65,
+  "last_ker": 0.3,
+  "trend_15m": "BEARISH",
+  "orb_high": 25997.4,
+  "orb_low": 25913.3,
+  "today_trades": 2,
   "is_market_open": false,
-  "last_candle_time": "2026-12-08 15:25:00+05:30",
-  "updated_at_ist": "2026-12-08T19:24:40.991352+05:30"
+  "last_candle_time": "2026-12-09 15:25:00+05:30",
+  "updated_at_ist": "2026-12-09T19:39:27.351079+05:30"
 }

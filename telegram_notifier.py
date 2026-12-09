@@ -73,7 +73,7 @@ class AlertNotifier:
         reward_per_lot = round(target_pts * qty, 2)
         now_str = datetime.now(IST).strftime("%I:%M %p | %d-%b-%Y")
 
-        lots = max(1, qty // 25)
+        lots = max(1, qty // 65)
         lot_label = f"{lots} Lot" if lots == 1 else f"{lots} Lots"
 
         # 1. Play Audio Alarm

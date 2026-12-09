@@ -131,8 +131,8 @@ class OptionPricingEngine:
     def compute_capital_allocation(
         available_balance,
         entry_price,
-        target_qty=50,
-        lot_step=25,
+        target_qty=65,
+        lot_step=65,
         initial_capital=15000.0,
         today_realized_pnl=0.0,
         max_daily_loss=1400.0,

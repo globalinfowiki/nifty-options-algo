@@ -1,6 +1,6 @@
 {
   "initial_capital": 15000.0,
-  "lot_size": 50,
+  "lot_size": 65,
   "max_trades_per_day": 5,
   "max_daily_loss": 1400.0,
   "risk_reward_ratio": 2.0,
