@@ -1,0 +1,42 @@
+name: Nifty 50 Live Cloud Scanner
+
+on:
+  schedule:
+    # Every 5 minutes, Mon-Fri, 08:30 IST (03:00 UTC) to 16:25 IST (10:55 UTC)
+    - cron: '*/5 3-10 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nifty-scanner-cron
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Run 5m Algo Scanner & Paper OMS
+        run: python cloud_cron_scan.py
+
+      - name: Persist updated trade & scan state
+        run: |
+          git config user.name "nifty-algo-bot"
+          git config user.email "globalinfowiki@users.noreply.github.com"
+          git add data/ runtime_config.json
+          git diff --staged --quiet || (git commit -m "chore(cron): sync live scan state [skip ci]" && git push)

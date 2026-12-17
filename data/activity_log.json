@@ -1,5 +1,26 @@
 [
   {
+    "time_ist": "17-Dec 10:04:26 AM",
+    "category": "TELEGRAM",
+    "title": "Sent Daily Market Wrap Alert (03:35 PM)",
+    "detail": "Trades: 0/5 | Net P&L: \u20b9-304.95",
+    "spot": null
+  },
+  {
+    "time_ist": "17-Dec 10:04:26 AM",
+    "category": "TELEGRAM",
+    "title": "Sent Opening Range Alert (09:30 AM ORB)",
+    "detail": "High: 25750.0 | Low: 25680.0 | 15m: BULLISH",
+    "spot": null
+  },
+  {
+    "time_ist": "17-Dec 10:04:26 AM",
+    "category": "TELEGRAM",
+    "title": "Sent Pre-Market Wakeup Alert (09:10 AM)",
+    "detail": "Mode: BALANCED | 1 Lot",
+    "spot": null
+  },
+  {
     "time_ist": "09-Dec 03:35:10 PM",
     "category": "TELEGRAM",
     "title": "Sent Daily Market Wrap Alert (03:35 PM)",
@@ -327,26 +348,5 @@
     "title": "5m Candle 11:55 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
     "detail": "15m: BULLISH | KER: 0.38 | ORB: 25913.3 - 25997.4",
     "spot": 25945.35
-  },
-  {
-    "time_ist": "09-Dec 11:55:46 AM",
-    "category": "SCAN",
-    "title": "5m Candle 11:50 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.40 | ORB: 25913.3 - 25997.4",
-    "spot": 25953.15
-  },
-  {
-    "time_ist": "09-Dec 11:50:41 AM",
-    "category": "SCAN",
-    "title": "5m Candle 11:45 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.44 | ORB: 25913.3 - 25997.4",
-    "spot": 25950.5
-  },
-  {
-    "time_ist": "09-Dec 11:46:38 AM",
-    "category": "SCAN",
-    "title": "5m Candle 11:40 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
-    "detail": "15m: BULLISH | KER: 0.43 | ORB: 25913.3 - 25997.4",
-    "spot": 25952.75
   }
 ]

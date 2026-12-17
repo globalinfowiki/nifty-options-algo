@@ -82,5 +82,41 @@
     "target_price": 200.9,
     "qty": 25,
     "reason": "BALANCED ORB + ST + 15m BEARISH (KER 0.31, VIX 14.5%)"
+  },
+  {
+    "timestamp": "2026-12-10 13:10:00",
+    "candle_time": "2026-12-10 13:05:00+05:30",
+    "type": "PE",
+    "strike": 25800,
+    "spot": 25822.95,
+    "entry_price": 150.74,
+    "sl_price": 135.0,
+    "target_price": 182.2,
+    "qty": 65,
+    "reason": "BALANCED ORB + ST + 15m BEARISH (KER 0.45, VIX 14.2%)"
+  },
+  {
+    "timestamp": "2026-12-16 04:14:16",
+    "candle_time": "2026-12-16 09:35:00+05:30",
+    "type": "PE",
+    "strike": 25750,
+    "spot": 25751.05,
+    "entry_price": 182.21,
+    "sl_price": 163.4,
+    "target_price": 219.8,
+    "qty": 65,
+    "reason": "BALANCED ORB + ST + 15m BEARISH (KER 0.70, VIX 14.7%)"
+  },
+  {
+    "timestamp": "2026-12-16 08:35:44",
+    "candle_time": "2026-12-16 14:00:00+05:30",
+    "type": "PE",
+    "strike": 25700,
+    "spot": 25680.45,
+    "entry_price": 189.02,
+    "sl_price": 177.0,
+    "target_price": 213.0,
+    "qty": 65,
+    "reason": "BALANCED ORB + ST + 15m BEARISH (KER 0.39, VIX 14.6%)"
   }
 ]
