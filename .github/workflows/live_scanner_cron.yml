@@ -1,6 +1,8 @@
 name: Nifty 50 Live Cloud Scanner
 
 on:
+  push:
+    branches: [ main ]
   schedule:
     # Every 5 minutes, Mon-Fri, 08:30 IST (03:00 UTC) to 16:25 IST (10:55 UTC)
     - cron: '*/5 3-10 * * 1-5'
