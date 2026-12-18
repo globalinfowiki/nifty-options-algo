@@ -1,5 +1,12 @@
 [
   {
+    "time_ist": "18-Dec 02:27:29 PM",
+    "category": "FILTER",
+    "title": "5m Candle 14:20 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
+    "detail": "15m: BULLISH | KER: 0.72 | ORB: 25559.05 - 25713.8",
+    "spot": 25776.75
+  },
+  {
     "time_ist": "17-Dec 10:07:18 AM",
     "category": "SCAN",
     "title": "5m Candle 10:00 Scanned \u2014 Inside ORB Box (25503.25 - 25596.2) \u2014 Waiting for Breakout",
@@ -341,12 +348,5 @@
     "title": "5m Candle 12:05 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
     "detail": "15m: BEARISH | KER: 0.02 | ORB: 25913.3 - 25997.4",
     "spot": 25927.7
-  },
-  {
-    "time_ist": "09-Dec 12:05:54 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:00 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
-    "detail": "15m: BEARISH | KER: 0.27 | ORB: 25913.3 - 25997.4",
-    "spot": 25935.9
   }
 ]
