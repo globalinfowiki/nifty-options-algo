@@ -38,5 +38,15 @@
     "orb_high": 25609.05,
     "orb_low": 25449.25,
     "signal": 0
+  },
+  {
+    "timestamp": "2026-12-23 09:18:00",
+    "candle_time": "2026-12-23 14:40:00+05:30",
+    "spot": 25469.6,
+    "trend_15m": "BULLISH",
+    "ker": 0.31,
+    "orb_high": 25448.05,
+    "orb_low": 25354.9,
+    "signal": 0
   }
 ]
