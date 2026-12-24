@@ -1,5 +1,12 @@
 [
   {
+    "time_ist": "24-Dec 03:05:01 PM",
+    "category": "FILTER",
+    "title": "5m Candle 15:00 Scanned \u2014 Filtered: Low Momentum KER 0.18 <= 0.22",
+    "detail": "15m: BEARISH | KER: 0.18 | ORB: 25418.4 - 25496.1",
+    "spot": 25271.25
+  },
+  {
     "time_ist": "23-Dec 02:48:00 PM",
     "category": "FILTER",
     "title": "5m Candle 14:40 Scanned \u2014 Filtered: Outside Entry Window / Waiting Fresh Cross",
@@ -341,12 +348,5 @@
     "title": "5m Candle 12:25 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
     "detail": "15m: BEARISH | KER: 0.46 | ORB: 25913.3 - 25997.4",
     "spot": 25929.1
-  },
-  {
-    "time_ist": "09-Dec 12:25:10 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:20 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
-    "detail": "15m: BEARISH | KER: 0.25 | ORB: 25913.3 - 25997.4",
-    "spot": 25930.6
   }
 ]
