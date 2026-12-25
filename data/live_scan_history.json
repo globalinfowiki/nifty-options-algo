@@ -1,15 +1,5 @@
 [
   {
-    "timestamp": "2026-12-17 04:37:18",
-    "candle_time": "2026-12-17 10:00:00+05:30",
-    "spot": 25530.85,
-    "trend_15m": "BEARISH",
-    "ker": 0.28,
-    "orb_high": 25596.2,
-    "orb_low": 25503.25,
-    "signal": 0
-  },
-  {
     "timestamp": "2026-12-18 08:57:29",
     "candle_time": "2026-12-18 14:20:00+05:30",
     "spot": 25776.75,
@@ -55,6 +45,16 @@
     "spot": 25271.25,
     "trend_15m": "BEARISH",
     "ker": 0.18,
+    "orb_high": 25496.1,
+    "orb_low": 25418.4,
+    "signal": 0
+  },
+  {
+    "timestamp": "2026-12-25 09:38:26",
+    "candle_time": "2026-12-24 15:25:00+05:30",
+    "spot": 25263.65,
+    "trend_15m": "BEARISH",
+    "ker": 0.4,
     "orb_high": 25496.1,
     "orb_low": 25418.4,
     "signal": 0
