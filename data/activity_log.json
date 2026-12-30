@@ -1,5 +1,12 @@
 [
   {
+    "time_ist": "30-Dec 03:32:01 PM",
+    "category": "FILTER",
+    "title": "5m Candle 15:25 Scanned \u2014 Filtered: SuperTrend Green",
+    "detail": "15m: BEARISH | KER: 0.23 | ORB: 25285.8 - 25468.4",
+    "spot": 25149.35
+  },
+  {
     "time_ist": "29-Dec 03:40:43 PM",
     "category": "TELEGRAM",
     "title": "Sent Daily Market Wrap Alert (03:35 PM)",
@@ -341,12 +348,5 @@
     "title": "5m Candle 12:40 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
     "detail": "15m: BEARISH | KER: 0.03 | ORB: 25913.3 - 25997.4",
     "spot": 25955.55
-  },
-  {
-    "time_ist": "09-Dec 12:40:23 PM",
-    "category": "SCAN",
-    "title": "5m Candle 12:35 Scanned \u2014 Inside ORB Box (25913.3 - 25997.4) \u2014 Waiting for Breakout",
-    "detail": "15m: BEARISH | KER: 0.06 | ORB: 25913.3 - 25997.4",
-    "spot": 25955.15
   }
 ]
